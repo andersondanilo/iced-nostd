@@ -1,4 +1,7 @@
 //! Implement your own event loop to drive a user interface.
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::core::event::{self, Event};
 use crate::core::layout;
 use crate::core::mouse;

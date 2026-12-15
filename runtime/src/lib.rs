@@ -1,126 +1,56 @@
-//! A renderer-agnostic native GUI runtime.
+//! A synchronous, renderer-agnostic runtime for iced.
 //!
-//! ![The native path of the Iced ecosystem](https://github.com/iced-rs/iced/blob/master/docs/graphs/native.png?raw=true)
+//! This is a heavily reduced, `no_std` fork of `iced_runtime` 0.14 meant for
+//! microcontrollers like the ESP32-C2. It keeps the [`UserInterface`] (the
+//! heart of every iced runtime: layout, event handling and drawing) and adds a
+//! tiny synchronous driver, [`Instance`], that runs a [`Program`] from your own
+//! main loop.
 //!
-//! `iced_runtime` takes [`iced_core`] and builds a native runtime on top of it.
+//! Upstream concepts that need an async executor or an operating system
+//! (`Task`, futures, subscriptions, windows, the system clipboard, font
+//! loading...) are not part of this crate.
 //!
-//! [`iced_core`]: https://github.com/iced-rs/iced/tree/0.14/core
+//! # The main loop
+//! A typical integration looks like this:
+//!
+//! ```ignore
+//! let mut instance = Instance::new(App::default(), display_size);
+//!
+//! loop {
+//!     // 1. Feed the frame clock (e.g. from `esp_hal::time::Instant`).
+//!     let now = Instant::from_micros(hal_micros());
+//!     iced_core::time::set_now(now);
+//!
+//!     // 2. Translate your input devices (touch panel, buttons, encoders...)
+//!     //    into `iced_core::Event` and queue them.
+//!     while let Some(event) = poll_input() {
+//!         instance.queue_event(event);
+//!     }
+//!
+//!     // 3. Process events and messages.
+//!     instance.update(&mut renderer, &mut clipboard::Null);
+//!
+//!     // 4. Draw only when needed.
+//!     if instance.is_redraw_needed(now) {
+//!         instance.redraw(now, &mut renderer, &mut clipboard::Null);
+//!         renderer.flush(&mut display);
+//!     }
+//! }
+//! ```
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/iced-rs/iced/9ab6923e943f784985e9ef9ca28b10278297225d/docs/logo.svg"
 )]
-#![cfg_attr(docsrs, feature(doc_cfg))]
-pub mod clipboard;
-pub mod font;
-pub mod image;
-pub mod keyboard;
-pub mod system;
-pub mod task;
+#![no_std]
+
+extern crate alloc;
+
+#[cfg(feature = "std")]
+extern crate std;
+
+pub mod program;
 pub mod user_interface;
-pub mod widget;
-pub mod window;
 
 pub use iced_core as core;
-pub use iced_futures as futures;
 
-pub use task::Task;
+pub use program::{Instance, Program};
 pub use user_interface::UserInterface;
-pub use window::Window;
-
-use crate::futures::futures::channel::oneshot;
-
-use std::borrow::Cow;
-use std::fmt;
-
-/// An action that the iced runtime can perform.
-pub enum Action<T> {
-    /// Output some value.
-    Output(T),
-
-    /// Load a font from its bytes.
-    LoadFont {
-        /// The bytes of the font to load.
-        bytes: Cow<'static, [u8]>,
-        /// The channel to send back the load result.
-        channel: oneshot::Sender<Result<(), font::Error>>,
-    },
-
-    /// Run a widget operation.
-    Widget(Box<dyn core::widget::Operation>),
-
-    /// Run a clipboard action.
-    Clipboard(clipboard::Action),
-
-    /// Run a window action.
-    Window(window::Action),
-
-    /// Run a system action.
-    System(system::Action),
-
-    /// An image action.
-    Image(image::Action),
-
-    /// Recreate all user interfaces and redraw all windows.
-    Reload,
-
-    /// Exits the runtime.
-    ///
-    /// This will normally close any application windows and
-    /// terminate the runtime loop.
-    Exit,
-}
-
-impl<T> Action<T> {
-    /// Creates a new [`Action::Widget`] with the given [`widget::Operation`](core::widget::Operation).
-    pub fn widget(operation: impl core::widget::Operation + 'static) -> Self {
-        Self::Widget(Box::new(operation))
-    }
-
-    fn output<O>(self) -> Result<T, Action<O>> {
-        match self {
-            Action::Output(output) => Ok(output),
-            Action::LoadFont { bytes, channel } => {
-                Err(Action::LoadFont { bytes, channel })
-            }
-            Action::Widget(operation) => Err(Action::Widget(operation)),
-            Action::Clipboard(action) => Err(Action::Clipboard(action)),
-            Action::Window(action) => Err(Action::Window(action)),
-            Action::System(action) => Err(Action::System(action)),
-            Action::Image(action) => Err(Action::Image(action)),
-            Action::Reload => Err(Action::Reload),
-            Action::Exit => Err(Action::Exit),
-        }
-    }
-}
-
-impl<T> fmt::Debug for Action<T>
-where
-    T: fmt::Debug,
-{
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Action::Output(output) => write!(f, "Action::Output({output:?})"),
-            Action::LoadFont { .. } => {
-                write!(f, "Action::LoadFont")
-            }
-            Action::Widget { .. } => {
-                write!(f, "Action::Widget")
-            }
-            Action::Clipboard(action) => {
-                write!(f, "Action::Clipboard({action:?})")
-            }
-            Action::Window(_) => write!(f, "Action::Window"),
-            Action::System(action) => write!(f, "Action::System({action:?})"),
-            Action::Image(_) => write!(f, "Action::Image"),
-            Action::Reload => write!(f, "Action::Reload"),
-            Action::Exit => write!(f, "Action::Exit"),
-        }
-    }
-}
-
-/// Creates a [`Task`] that exits the iced runtime.
-///
-/// This will normally close any application windows and
-/// terminate the runtime loop.
-pub fn exit<T>() -> Task<T> {
-    task::effect(Action::Exit)
-}

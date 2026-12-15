@@ -39,6 +39,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "iced_runtime"
+version = "0.14.0-nostd.0"
+dependencies = [
+ "iced_core",
+ "iced_widget",
+]
+
+[[package]]
 name = "iced_widget"
 version = "0.14.0-nostd.0"
 dependencies = [
