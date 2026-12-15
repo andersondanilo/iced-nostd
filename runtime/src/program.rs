@@ -1,5 +1,5 @@
 //! Run an iced program from your own main loop.
-use crate::core::clipboard::Clipboard;
+use crate::core::clipboard::{self, Clipboard};
 use crate::core::mouse;
 use crate::core::renderer;
 use crate::core::theme;
@@ -254,24 +254,39 @@ impl<P: Program> Instance<P> {
 
     /// Notifies widgets of a new frame at the given time (so they can animate)
     /// and draws the [`Instance`] with the given renderer.
+    ///
+    /// Queued events and messages are processed first. Then the frame is
+    /// requested and drawn on the same [`UserInterface`], so widgets draw
+    /// with the status (hovered, pressed...) they computed for this frame.
     pub fn redraw(
         &mut self,
         now: Instant,
         renderer: &mut P::Renderer,
         clipboard: &mut dyn Clipboard,
     ) {
-        self.redraw_request = window::RedrawRequest::Wait;
-        self.queue_event(Event::Window(window::Event::RedrawRequested(now)));
         let _ = self.update(renderer, clipboard);
-        self.draw(renderer);
+        self.draw_frame(now, renderer, clipboard);
     }
 
-    /// Draws the [`Instance`] with the given renderer, without notifying
-    /// widgets of a new frame.
+    /// Draws the [`Instance`] with the given renderer.
+    ///
+    /// Widgets are notified of a frame at [`Instant::now`] right before
+    /// drawing, so they can compute their status. Prefer
+    /// [`Instance::redraw`], which also processes pending events.
     ///
     /// The renderer is reset to the viewport bounds before drawing. Use
     /// [`Instance::background_color`] to clear the display.
     pub fn draw(&mut self, renderer: &mut P::Renderer) {
+        self.draw_frame(Instant::now(), renderer, &mut clipboard::Null);
+    }
+
+    /// Requests a frame at `now` and draws the same [`UserInterface`].
+    fn draw_frame(
+        &mut self,
+        now: Instant,
+        renderer: &mut P::Renderer,
+        clipboard: &mut dyn Clipboard,
+    ) {
         let theme = self.program.theme();
         let style = self.program.style(&theme);
 
@@ -281,6 +296,26 @@ impl<P: Program> Instance<P> {
             self.cache.take().unwrap_or_default(),
             renderer,
         );
+
+        self.redraw_request = window::RedrawRequest::Wait;
+
+        let (state, _statuses) = interface.update(
+            &[Event::Window(window::Event::RedrawRequested(now))],
+            self.cursor,
+            renderer,
+            clipboard,
+            &mut self.messages,
+        );
+
+        if let user_interface::State::Updated {
+            mouse_interaction,
+            redraw_request,
+            ..
+        } = state
+        {
+            self.mouse_interaction = mouse_interaction;
+            self.redraw_request = redraw_request;
+        }
 
         interface.draw(
             renderer,
@@ -292,7 +327,8 @@ impl<P: Program> Instance<P> {
         );
 
         self.cache = Some(interface.into_cache());
-        self.needs_redraw = false;
+        // Messages produced while drawing are processed by the next update.
+        self.needs_redraw = !self.messages.is_empty();
     }
 
     /// Returns the background [`Color`] of the current theme.

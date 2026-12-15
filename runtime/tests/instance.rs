@@ -7,6 +7,9 @@ use iced_runtime::core::{Element, Event, Point, Size};
 use iced_runtime::{Instance, Program};
 use iced_widget::{Theme, button, column, text};
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 #[derive(Default)]
 struct Counter {
     value: i32,
@@ -101,4 +104,57 @@ fn mouse_clicks_button() {
 
     assert!(instance.update(&mut renderer, &mut clipboard::Null));
     assert_eq!(instance.program().value, 1);
+}
+
+/// A program whose button records the status it is drawn with.
+struct Styled {
+    status: Rc<Cell<Option<button::Status>>>,
+}
+
+impl Program for Styled {
+    type Message = Message;
+    type Theme = Theme;
+    type Renderer = ();
+
+    fn update(&mut self, _message: Message) {}
+
+    fn view(&self) -> Element<'_, Message, Theme, ()> {
+        let status = Rc::clone(&self.status);
+
+        button(text("+"))
+            .on_press(Message::Increment)
+            .style(move |theme, current| {
+                status.set(Some(current));
+                button::primary(theme, current)
+            })
+            .into()
+    }
+
+    fn theme(&self) -> Theme {
+        Theme::Dark
+    }
+}
+
+#[test]
+fn widgets_are_drawn_with_their_status() {
+    let status = Rc::new(Cell::new(None));
+    let mut renderer = ();
+    let mut instance = Instance::new(
+        Styled {
+            status: Rc::clone(&status),
+        },
+        Size::new(240.0, 320.0),
+    );
+
+    instance.redraw(Instant::ZERO, &mut renderer, &mut clipboard::Null);
+    assert_eq!(status.get(), Some(button::Status::Active));
+
+    instance.queue_event(Event::Mouse(mouse::Event::CursorMoved {
+        position: Point::new(2.0, 2.0),
+    }));
+    instance.redraw(Instant::ZERO, &mut renderer, &mut clipboard::Null);
+    assert_eq!(status.get(), Some(button::Status::Hovered));
+
+    instance.draw(&mut renderer);
+    assert_eq!(status.get(), Some(button::Status::Hovered));
 }
