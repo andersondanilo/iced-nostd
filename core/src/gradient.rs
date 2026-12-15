@@ -1,7 +1,7 @@
 //! Colors that transition progressively.
 use crate::{Color, Radians};
 
-use std::cmp::Ordering;
+use core::cmp::Ordering;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 /// A fill which transitions colors progressively along a direction, either linearly, radially (TBD),

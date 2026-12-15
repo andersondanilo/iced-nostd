@@ -1,8 +1,8 @@
 use crate::{Point, Rectangle, Vector};
 
-use std::f32::consts::{FRAC_PI_2, PI};
-use std::fmt::Display;
-use std::ops::{Add, AddAssign, Div, Mul, RangeInclusive, Rem, Sub, SubAssign};
+use core::f32::consts::{FRAC_PI_2, PI};
+use core::fmt::Display;
+use core::ops::{Add, AddAssign, Div, Mul, RangeInclusive, Rem, Sub, SubAssign};
 
 /// Degrees
 #[derive(Debug, Copy, Clone, PartialEq, PartialOrd)]
@@ -20,7 +20,7 @@ impl PartialEq<f32> for Degrees {
 }
 
 impl PartialOrd<f32> for Degrees {
-    fn partial_cmp(&self, other: &f32) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &f32) -> Option<core::cmp::Ordering> {
         self.0.partial_cmp(other)
     }
 }
@@ -85,7 +85,7 @@ impl Radians {
     /// Calculates the line in which the angle intercepts the `bounds`.
     pub fn to_distance(&self, bounds: &Rectangle) -> (Point, Point) {
         let angle = self.0 - FRAC_PI_2;
-        let r = Vector::new(f32::cos(angle), f32::sin(angle));
+        let r = Vector::new(libm::cosf(angle), libm::sinf(angle));
 
         let distance_to_rect = f32::max(
             f32::abs(r.x * bounds.width / 2.0),
@@ -234,13 +234,13 @@ impl PartialEq<f32> for Radians {
 }
 
 impl PartialOrd<f32> for Radians {
-    fn partial_cmp(&self, other: &f32) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &f32) -> Option<core::cmp::Ordering> {
         self.0.partial_cmp(other)
     }
 }
 
 impl Display for Radians {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         write!(f, "{} rad", self.0)
     }
 }

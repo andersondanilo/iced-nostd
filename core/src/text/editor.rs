@@ -1,10 +1,13 @@
 //! Edit text.
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use crate::text::highlighter::{self, Highlighter};
 use crate::text::{LineHeight, Wrapping};
 use crate::{Pixels, Point, Rectangle, Size};
 
-use std::borrow::Cow;
-use std::sync::Arc;
+use alloc::borrow::Cow;
+use alloc::rc::Rc;
 
 /// A component that can be used by widgets to edit multi-line text.
 pub trait Editor: Sized + Default {
@@ -104,7 +107,7 @@ pub enum Edit {
     /// Insert the given character.
     Insert(char),
     /// Paste the given text.
-    Paste(Arc<String>),
+    Paste(Rc<String>),
     /// Break the current line.
     Enter,
     /// Indent the current line.

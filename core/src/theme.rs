@@ -1,13 +1,15 @@
 //! Use the built-in theme and styles.
+use alloc::string::String;
+
 pub mod palette;
 
 pub use palette::Palette;
 
 use crate::Color;
 
-use std::borrow::Cow;
-use std::fmt;
-use std::sync::Arc;
+use alloc::borrow::Cow;
+use core::fmt;
+use alloc::rc::Rc;
 
 /// A built-in theme.
 #[derive(Debug, Clone, PartialEq)]
@@ -57,7 +59,7 @@ pub enum Theme {
     /// The built-in Ferra variant:
     Ferra,
     /// A [`Theme`] that uses a [`Custom`] palette.
-    Custom(Arc<Custom>),
+    Custom(Rc<Custom>),
 }
 
 impl Theme {
@@ -102,7 +104,7 @@ impl Theme {
         palette: Palette,
         generate: impl FnOnce(Palette) -> palette::Extended,
     ) -> Self {
-        Self::Custom(Arc::new(Custom::with_fn(name, palette, generate)))
+        Self::Custom(Rc::new(Custom::with_fn(name, palette, generate)))
     }
 
     /// Returns the [`Palette`] of the [`Theme`].
@@ -256,24 +258,6 @@ pub trait Base {
 
 impl Base for Theme {
     fn default(preference: Mode) -> Self {
-        use std::env;
-        use std::sync::OnceLock;
-
-        static SYSTEM: OnceLock<Option<Theme>> = OnceLock::new();
-
-        let system = SYSTEM.get_or_init(|| {
-            let name = env::var("ICED_THEME").ok()?;
-
-            Theme::ALL
-                .iter()
-                .find(|theme| theme.to_string() == name)
-                .cloned()
-        });
-
-        if let Some(system) = system {
-            return system.clone();
-        }
-
         match preference {
             Mode::None | Mode::Light => Self::Light,
             Mode::Dark => Self::Dark,

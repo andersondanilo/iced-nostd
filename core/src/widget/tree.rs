@@ -1,9 +1,12 @@
 //! Store internal widget state in a state tree to ensure continuity.
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 use crate::Widget;
 
-use std::any::{self, Any};
-use std::borrow::Borrow;
-use std::fmt;
+use core::any::{self, Any};
+use alloc::borrow::Borrow;
+use core::fmt;
 
 /// A persistent state widget tree.
 ///
@@ -148,7 +151,7 @@ pub fn diff_children_custom_with_search<T>(
                 difference_index
                     ..difference_index
                         + (current_children.len() - new_children.len()),
-                std::iter::empty(),
+                core::iter::empty(),
             );
         }
     }

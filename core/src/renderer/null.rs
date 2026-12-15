@@ -1,7 +1,10 @@
+use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::alignment;
 use crate::image::{self, Image};
 use crate::renderer::{self, Renderer};
-use crate::svg;
 use crate::text::{self, Text};
 use crate::{
     Background, Color, Font, Pixels, Point, Rectangle, Size, Transformation,
@@ -29,7 +32,6 @@ impl Renderer for () {
         &mut self,
         handle: &image::Handle,
         callback: impl FnOnce(Result<image::Allocation, image::Error>)
-        + Send
         + 'static,
     ) {
         #[allow(unsafe_code)]
@@ -243,45 +245,5 @@ impl image::Renderer for () {
         _bounds: Rectangle,
         _clip_bounds: Rectangle,
     ) {
-    }
-}
-
-impl svg::Renderer for () {
-    fn measure_svg(&self, _handle: &svg::Handle) -> Size<u32> {
-        Size::default()
-    }
-
-    fn draw_svg(
-        &mut self,
-        _svg: svg::Svg,
-        _bounds: Rectangle,
-        _clip_bounds: Rectangle,
-    ) {
-    }
-}
-
-impl renderer::Headless for () {
-    async fn new(
-        _default_font: Font,
-        _default_text_size: Pixels,
-        _backend: Option<&str>,
-    ) -> Option<Self>
-    where
-        Self: Sized,
-    {
-        Some(())
-    }
-
-    fn name(&self) -> String {
-        "null renderer".to_owned()
-    }
-
-    fn screenshot(
-        &mut self,
-        _size: Size<u32>,
-        _scale_factor: f32,
-        _background_color: Color,
-    ) -> Vec<u8> {
-        Vec::new()
     }
 }

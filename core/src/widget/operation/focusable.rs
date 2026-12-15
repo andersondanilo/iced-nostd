@@ -121,7 +121,7 @@ pub fn count() -> impl Operation<Count> {
 /// - if not found, focuses the last focusable widget.
 pub fn focus_previous<T>() -> impl Operation<T>
 where
-    T: Send + 'static,
+    T: 'static,
 {
     struct FocusPrevious {
         count: Count,
@@ -164,7 +164,7 @@ where
 /// - if not found, focuses the first focusable widget.
 pub fn focus_next<T>() -> impl Operation<T>
 where
-    T: Send + 'static,
+    T: 'static,
 {
     struct FocusNext {
         count: Count,

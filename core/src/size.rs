@@ -1,3 +1,6 @@
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
 use crate::{Length, Radians, Vector};
 
 /// An amount of space in 2 dimensions.
@@ -123,9 +126,9 @@ impl<T> From<Size<T>> for Vector<T> {
     }
 }
 
-impl<T> std::ops::Add for Size<T>
+impl<T> core::ops::Add for Size<T>
 where
-    T: std::ops::Add<Output = T>,
+    T: core::ops::Add<Output = T>,
 {
     type Output = Size<T>;
 
@@ -137,9 +140,9 @@ where
     }
 }
 
-impl<T> std::ops::Sub for Size<T>
+impl<T> core::ops::Sub for Size<T>
 where
-    T: std::ops::Sub<Output = T>,
+    T: core::ops::Sub<Output = T>,
 {
     type Output = Size<T>;
 
@@ -151,9 +154,9 @@ where
     }
 }
 
-impl<T> std::ops::Mul<T> for Size<T>
+impl<T> core::ops::Mul<T> for Size<T>
 where
-    T: std::ops::Mul<Output = T> + Copy,
+    T: core::ops::Mul<Output = T> + Copy,
 {
     type Output = Size<T>;
 
@@ -165,9 +168,9 @@ where
     }
 }
 
-impl<T> std::ops::Div<T> for Size<T>
+impl<T> core::ops::Div<T> for Size<T>
 where
-    T: std::ops::Div<Output = T> + Copy,
+    T: core::ops::Div<Output = T> + Copy,
 {
     type Output = Size<T>;
 
@@ -179,9 +182,9 @@ where
     }
 }
 
-impl<T> std::ops::Mul<Vector<T>> for Size<T>
+impl<T> core::ops::Mul<Vector<T>> for Size<T>
 where
-    T: std::ops::Mul<Output = T> + Copy,
+    T: core::ops::Mul<Output = T> + Copy,
 {
     type Output = Size<T>;
 

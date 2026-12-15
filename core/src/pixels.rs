@@ -32,7 +32,7 @@ impl From<Pixels> for f32 {
     }
 }
 
-impl std::ops::Add for Pixels {
+impl core::ops::Add for Pixels {
     type Output = Pixels;
 
     fn add(self, rhs: Self) -> Self {
@@ -40,7 +40,7 @@ impl std::ops::Add for Pixels {
     }
 }
 
-impl std::ops::Add<f32> for Pixels {
+impl core::ops::Add<f32> for Pixels {
     type Output = Pixels;
 
     fn add(self, rhs: f32) -> Self {
@@ -48,7 +48,7 @@ impl std::ops::Add<f32> for Pixels {
     }
 }
 
-impl std::ops::Mul for Pixels {
+impl core::ops::Mul for Pixels {
     type Output = Pixels;
 
     fn mul(self, rhs: Self) -> Self {
@@ -56,7 +56,7 @@ impl std::ops::Mul for Pixels {
     }
 }
 
-impl std::ops::Mul<f32> for Pixels {
+impl core::ops::Mul<f32> for Pixels {
     type Output = Pixels;
 
     fn mul(self, rhs: f32) -> Self {
@@ -64,7 +64,7 @@ impl std::ops::Mul<f32> for Pixels {
     }
 }
 
-impl std::ops::Div for Pixels {
+impl core::ops::Div for Pixels {
     type Output = Pixels;
 
     fn div(self, rhs: Self) -> Self {
@@ -72,7 +72,7 @@ impl std::ops::Div for Pixels {
     }
 }
 
-impl std::ops::Div<f32> for Pixels {
+impl core::ops::Div<f32> for Pixels {
     type Output = Pixels;
 
     fn div(self, rhs: f32) -> Self {
@@ -80,7 +80,7 @@ impl std::ops::Div<f32> for Pixels {
     }
 }
 
-impl std::ops::Div<u32> for Pixels {
+impl core::ops::Div<u32> for Pixels {
     type Output = Pixels;
 
     fn div(self, rhs: u32) -> Self {

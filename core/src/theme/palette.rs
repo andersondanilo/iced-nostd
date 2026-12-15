@@ -1,7 +1,11 @@
 //! Define the colors of a theme.
+
 use crate::{Color, color};
 
-use std::sync::LazyLock;
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+mod generated;
 
 /// A color palette.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -303,92 +307,70 @@ pub struct Extended {
 }
 
 /// The built-in light variant of an [`Extended`] palette.
-pub static EXTENDED_LIGHT: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::LIGHT));
+pub static EXTENDED_LIGHT: Extended = generated::LIGHT;
 
 /// The built-in dark variant of an [`Extended`] palette.
-pub static EXTENDED_DARK: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::DARK));
+pub static EXTENDED_DARK: Extended = generated::DARK;
 
 /// The built-in Dracula variant of an [`Extended`] palette.
-pub static EXTENDED_DRACULA: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::DRACULA));
+pub static EXTENDED_DRACULA: Extended = generated::DRACULA;
 
 /// The built-in Nord variant of an [`Extended`] palette.
-pub static EXTENDED_NORD: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::NORD));
+pub static EXTENDED_NORD: Extended = generated::NORD;
 
 /// The built-in Solarized Light variant of an [`Extended`] palette.
-pub static EXTENDED_SOLARIZED_LIGHT: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::SOLARIZED_LIGHT));
+pub static EXTENDED_SOLARIZED_LIGHT: Extended = generated::SOLARIZED_LIGHT;
 
 /// The built-in Solarized Dark variant of an [`Extended`] palette.
-pub static EXTENDED_SOLARIZED_DARK: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::SOLARIZED_DARK));
+pub static EXTENDED_SOLARIZED_DARK: Extended = generated::SOLARIZED_DARK;
 
 /// The built-in Gruvbox Light variant of an [`Extended`] palette.
-pub static EXTENDED_GRUVBOX_LIGHT: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::GRUVBOX_LIGHT));
+pub static EXTENDED_GRUVBOX_LIGHT: Extended = generated::GRUVBOX_LIGHT;
 
 /// The built-in Gruvbox Dark variant of an [`Extended`] palette.
-pub static EXTENDED_GRUVBOX_DARK: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::GRUVBOX_DARK));
+pub static EXTENDED_GRUVBOX_DARK: Extended = generated::GRUVBOX_DARK;
 
 /// The built-in Catppuccin Latte variant of an [`Extended`] palette.
-pub static EXTENDED_CATPPUCCIN_LATTE: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::CATPPUCCIN_LATTE));
+pub static EXTENDED_CATPPUCCIN_LATTE: Extended = generated::CATPPUCCIN_LATTE;
 
 /// The built-in Catppuccin Frappé variant of an [`Extended`] palette.
-pub static EXTENDED_CATPPUCCIN_FRAPPE: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::CATPPUCCIN_FRAPPE));
+pub static EXTENDED_CATPPUCCIN_FRAPPE: Extended = generated::CATPPUCCIN_FRAPPE;
 
 /// The built-in Catppuccin Macchiato variant of an [`Extended`] palette.
-pub static EXTENDED_CATPPUCCIN_MACCHIATO: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::CATPPUCCIN_MACCHIATO));
+pub static EXTENDED_CATPPUCCIN_MACCHIATO: Extended = generated::CATPPUCCIN_MACCHIATO;
 
 /// The built-in Catppuccin Mocha variant of an [`Extended`] palette.
-pub static EXTENDED_CATPPUCCIN_MOCHA: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::CATPPUCCIN_MOCHA));
+pub static EXTENDED_CATPPUCCIN_MOCHA: Extended = generated::CATPPUCCIN_MOCHA;
 
 /// The built-in Tokyo Night variant of an [`Extended`] palette.
-pub static EXTENDED_TOKYO_NIGHT: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::TOKYO_NIGHT));
+pub static EXTENDED_TOKYO_NIGHT: Extended = generated::TOKYO_NIGHT;
 
 /// The built-in Tokyo Night Storm variant of an [`Extended`] palette.
-pub static EXTENDED_TOKYO_NIGHT_STORM: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::TOKYO_NIGHT_STORM));
+pub static EXTENDED_TOKYO_NIGHT_STORM: Extended = generated::TOKYO_NIGHT_STORM;
 
 /// The built-in Tokyo Night variant of an [`Extended`] palette.
-pub static EXTENDED_TOKYO_NIGHT_LIGHT: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::TOKYO_NIGHT_LIGHT));
+pub static EXTENDED_TOKYO_NIGHT_LIGHT: Extended = generated::TOKYO_NIGHT_LIGHT;
 
 /// The built-in Kanagawa Wave variant of an [`Extended`] palette.
-pub static EXTENDED_KANAGAWA_WAVE: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::KANAGAWA_WAVE));
+pub static EXTENDED_KANAGAWA_WAVE: Extended = generated::KANAGAWA_WAVE;
 
 /// The built-in Kanagawa Dragon variant of an [`Extended`] palette.
-pub static EXTENDED_KANAGAWA_DRAGON: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::KANAGAWA_DRAGON));
+pub static EXTENDED_KANAGAWA_DRAGON: Extended = generated::KANAGAWA_DRAGON;
 
 /// The built-in Kanagawa Lotus variant of an [`Extended`] palette.
-pub static EXTENDED_KANAGAWA_LOTUS: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::KANAGAWA_LOTUS));
+pub static EXTENDED_KANAGAWA_LOTUS: Extended = generated::KANAGAWA_LOTUS;
 
 /// The built-in Moonfly variant of an [`Extended`] palette.
-pub static EXTENDED_MOONFLY: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::MOONFLY));
+pub static EXTENDED_MOONFLY: Extended = generated::MOONFLY;
 
 /// The built-in Nightfly variant of an [`Extended`] palette.
-pub static EXTENDED_NIGHTFLY: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::NIGHTFLY));
+pub static EXTENDED_NIGHTFLY: Extended = generated::NIGHTFLY;
 
 /// The built-in Oxocarbon variant of an [`Extended`] palette.
-pub static EXTENDED_OXOCARBON: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::OXOCARBON));
+pub static EXTENDED_OXOCARBON: Extended = generated::OXOCARBON;
 
 /// The built-in Ferra variant of an [`Extended`] palette.
-pub static EXTENDED_FERRA: LazyLock<Extended> =
-    LazyLock::new(|| Extended::generate(Palette::FERRA));
+pub static EXTENDED_FERRA: Extended = generated::FERRA;
 
 impl Extended {
     /// Generates an [`Extended`] palette from a simple [`Palette`].
@@ -777,4 +759,112 @@ fn from_oklch(oklch: Oklch) -> Color {
         b.clamp(0.0, 1.0),
         alpha,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use std::borrow::ToOwned;
+    use std::format;
+    use std::string::String;
+    use std::vec::Vec;
+
+    fn builtin() -> Vec<(&'static str, Palette, &'static Extended)> {
+        Vec::from([
+            ("LIGHT", Palette::LIGHT, &EXTENDED_LIGHT),
+            ("DARK", Palette::DARK, &EXTENDED_DARK),
+            ("DRACULA", Palette::DRACULA, &EXTENDED_DRACULA),
+            ("NORD", Palette::NORD, &EXTENDED_NORD),
+            ("SOLARIZED_LIGHT", Palette::SOLARIZED_LIGHT, &EXTENDED_SOLARIZED_LIGHT),
+            ("SOLARIZED_DARK", Palette::SOLARIZED_DARK, &EXTENDED_SOLARIZED_DARK),
+            ("GRUVBOX_LIGHT", Palette::GRUVBOX_LIGHT, &EXTENDED_GRUVBOX_LIGHT),
+            ("GRUVBOX_DARK", Palette::GRUVBOX_DARK, &EXTENDED_GRUVBOX_DARK),
+            ("CATPPUCCIN_LATTE", Palette::CATPPUCCIN_LATTE, &EXTENDED_CATPPUCCIN_LATTE),
+            ("CATPPUCCIN_FRAPPE", Palette::CATPPUCCIN_FRAPPE, &EXTENDED_CATPPUCCIN_FRAPPE),
+            ("CATPPUCCIN_MACCHIATO", Palette::CATPPUCCIN_MACCHIATO, &EXTENDED_CATPPUCCIN_MACCHIATO),
+            ("CATPPUCCIN_MOCHA", Palette::CATPPUCCIN_MOCHA, &EXTENDED_CATPPUCCIN_MOCHA),
+            ("TOKYO_NIGHT", Palette::TOKYO_NIGHT, &EXTENDED_TOKYO_NIGHT),
+            ("TOKYO_NIGHT_STORM", Palette::TOKYO_NIGHT_STORM, &EXTENDED_TOKYO_NIGHT_STORM),
+            ("TOKYO_NIGHT_LIGHT", Palette::TOKYO_NIGHT_LIGHT, &EXTENDED_TOKYO_NIGHT_LIGHT),
+            ("KANAGAWA_WAVE", Palette::KANAGAWA_WAVE, &EXTENDED_KANAGAWA_WAVE),
+            ("KANAGAWA_DRAGON", Palette::KANAGAWA_DRAGON, &EXTENDED_KANAGAWA_DRAGON),
+            ("KANAGAWA_LOTUS", Palette::KANAGAWA_LOTUS, &EXTENDED_KANAGAWA_LOTUS),
+            ("MOONFLY", Palette::MOONFLY, &EXTENDED_MOONFLY),
+            ("NIGHTFLY", Palette::NIGHTFLY, &EXTENDED_NIGHTFLY),
+            ("OXOCARBON", Palette::OXOCARBON, &EXTENDED_OXOCARBON),
+            ("FERRA", Palette::FERRA, &EXTENDED_FERRA),
+        ])
+    }
+
+    fn colors(extended: &Extended) -> Vec<Color> {
+        let pairs = [
+            extended.background.base,
+            extended.background.weakest,
+            extended.background.weaker,
+            extended.background.weak,
+            extended.background.neutral,
+            extended.background.strong,
+            extended.background.stronger,
+            extended.background.strongest,
+            extended.primary.base,
+            extended.primary.weak,
+            extended.primary.strong,
+            extended.secondary.base,
+            extended.secondary.weak,
+            extended.secondary.strong,
+            extended.success.base,
+            extended.success.weak,
+            extended.success.strong,
+            extended.warning.base,
+            extended.warning.weak,
+            extended.warning.strong,
+            extended.danger.base,
+            extended.danger.weak,
+            extended.danger.strong,
+        ];
+
+        pairs.iter().flat_map(|pair| [pair.color, pair.text]).collect()
+    }
+
+    #[test]
+    fn generated_palettes_are_up_to_date() {
+        if std::env::var_os("ICED_REGENERATE_PALETTES").is_some() {
+            let path = concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/src/theme/palette/generated.rs"
+            );
+
+            let source = std::fs::read_to_string(path).unwrap();
+            let header_end = source.find("pub(super) const").unwrap();
+            let mut output = String::from(&source[..header_end]);
+
+            for (name, palette, _) in builtin() {
+                output.push_str(&format!(
+                    "pub(super) const {name}: Extended = {:#?};\n\n",
+                    Extended::generate(palette)
+                ));
+            }
+
+            std::fs::write(path, output.trim_end().to_owned() + "\n")
+                .unwrap();
+
+            return;
+        }
+
+        for (name, palette, precomputed) in builtin() {
+            let generated = Extended::generate(palette);
+
+            assert_eq!(generated.is_dark, precomputed.is_dark, "{name}");
+
+            for (a, b) in colors(&generated).into_iter().zip(colors(precomputed)) {
+                for (x, y) in [(a.r, b.r), (a.g, b.g), (a.b, b.b), (a.a, b.a)] {
+                    assert!(
+                        (x - y).abs() < 1e-4,
+                        "palette {name} is outdated: {a:?} != {b:?}"
+                    );
+                }
+            }
+        }
+    }
 }

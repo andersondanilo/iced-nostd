@@ -4,10 +4,9 @@ use crate::{Bytes, Radians, Rectangle, Size};
 
 use rustc_hash::FxHasher;
 
-use std::hash::{Hash, Hasher};
-use std::io;
-use std::path::{Path, PathBuf};
-use std::sync::{Arc, Weak};
+use alloc::rc::{Rc, Weak};
+
+use core::hash::{Hash, Hasher};
 
 /// A raster image that can be drawn.
 #[derive(Debug, Clone, PartialEq)]
@@ -83,28 +82,18 @@ impl From<&Handle> for Image {
 }
 
 /// A handle of some image data.
+///
+/// There is no file system in `no_std` environments, so images can only be
+/// created from memory. Prefer [`Bytes::from_static`] for assets stored in
+/// flash, which avoids copying them into RAM.
 #[derive(Clone, PartialEq, Eq)]
 pub enum Handle {
-    /// A file handle. The image data will be read
-    /// from the file path.
+    /// A handle pointing to some encoded image bytes in-memory (e.g. BMP, QOI or PNG).
     ///
-    /// Use [`from_path`] to create this variant.
-    ///
-    /// [`from_path`]: Self::from_path
-    Path(Id, PathBuf),
-
-    /// A handle pointing to some encoded image bytes in-memory.
-    ///
-    /// Use [`from_bytes`] to create this variant.
-    ///
-    /// [`from_bytes`]: Self::from_bytes
+    /// Whether a format is supported depends on the renderer.
     Bytes(Id, Bytes),
 
     /// A handle pointing to decoded image pixels in RGBA format.
-    ///
-    /// Use [`from_rgba`] to create this variant.
-    ///
-    /// [`from_rgba`]: Self::from_rgba
     Rgba {
         /// The id of this handle.
         id: Id,
@@ -115,35 +104,37 @@ pub enum Handle {
         /// The pixels.
         pixels: Bytes,
     },
+
+    /// A handle pointing to decoded image pixels in a raw [`Format`].
+    ///
+    /// This allows renderers for small displays to use the native pixel format
+    /// of the display (e.g. RGB565) without any conversion.
+    Raw {
+        /// The id of this handle.
+        id: Id,
+        /// The width of the image.
+        width: u32,
+        /// The height of the image.
+        height: u32,
+        /// The [`Format`] of the pixels.
+        format: Format,
+        /// The pixels.
+        pixels: Bytes,
+    },
 }
 
 impl Handle {
-    /// Creates an image [`Handle`] pointing to the image of the given path.
-    ///
-    /// Makes an educated guess about the image format by examining the data in the file.
-    pub fn from_path<T: Into<PathBuf>>(path: T) -> Handle {
-        let path = path.into();
-
-        Self::Path(Id::path(&path), path)
-    }
-
     /// Creates an image [`Handle`] containing the encoded image data directly.
     ///
-    /// Makes an educated guess about the image format by examining the given data.
-    ///
-    /// This is useful if you already have your image loaded in-memory, maybe
-    /// because you downloaded or generated it procedurally.
+    /// Whether an image format is supported depends on the renderer.
     pub fn from_bytes(bytes: impl Into<Bytes>) -> Handle {
         Self::Bytes(Id::unique(), bytes.into())
     }
 
-    /// Creates an image [`Handle`] containing the decoded image pixels directly.
-    ///
-    /// This function expects the pixel data to be provided as a collection of [`Bytes`]
+    /// Creates an image [`Handle`] containing the image pixels directly. This
+    /// function expects the pixel data to be provided as a collection of [`Bytes`]
     /// of RGBA pixels. Therefore, the length of the pixel data should always be
     /// `width * height * 4`.
-    ///
-    /// This is useful if you have already decoded your image.
     pub fn from_rgba(
         width: u32,
         height: u32,
@@ -157,22 +148,37 @@ impl Handle {
         }
     }
 
+    /// Creates an image [`Handle`] containing raw pixels in the given [`Format`].
+    ///
+    /// Rows must be tightly packed, with each row starting on a byte boundary.
+    pub fn from_raw(
+        width: u32,
+        height: u32,
+        format: Format,
+        pixels: impl Into<Bytes>,
+    ) -> Handle {
+        Self::Raw {
+            id: Id::unique(),
+            width,
+            height,
+            format,
+            pixels: pixels.into(),
+        }
+    }
+
     /// Returns the unique identifier of the [`Handle`].
     pub fn id(&self) -> Id {
         match self {
-            Handle::Path(id, _)
-            | Handle::Bytes(id, _)
-            | Handle::Rgba { id, .. } => *id,
+            Handle::Bytes(id, _)
+            | Handle::Rgba { id, .. }
+            | Handle::Raw { id, .. } => *id,
         }
     }
 }
 
-impl<T> From<T> for Handle
-where
-    T: Into<PathBuf>,
-{
-    fn from(path: T) -> Handle {
-        Handle::from_path(path.into())
+impl From<Bytes> for Handle {
+    fn from(bytes: Bytes) -> Handle {
+        Handle::from_bytes(bytes)
     }
 }
 
@@ -182,17 +188,60 @@ impl From<&Handle> for Handle {
     }
 }
 
-impl std::fmt::Debug for Handle {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Debug for Handle {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
-            Self::Path(id, path) => write!(f, "Path({id:?}, {path:?})"),
             Self::Bytes(id, _) => write!(f, "Bytes({id:?}, ...)"),
             Self::Rgba {
                 id, width, height, ..
             } => {
                 write!(f, "Pixels({id:?}, {width} * {height})")
             }
+            Self::Raw {
+                id,
+                width,
+                height,
+                format,
+                ..
+            } => {
+                write!(f, "Raw({id:?}, {width} * {height}, {format:?})")
+            }
         }
+    }
+}
+
+/// The pixel format of a [`Handle::Raw`] image.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Format {
+    /// 32 bits per pixel; red, green, blue and alpha channels.
+    Rgba8888,
+    /// 24 bits per pixel; red, green and blue channels.
+    Rgb888,
+    /// 16 bits per pixel; 5 bits red, 6 bits green, 5 bits blue; little endian.
+    Rgb565Le,
+    /// 16 bits per pixel; 5 bits red, 6 bits green, 5 bits blue; big endian.
+    Rgb565Be,
+    /// 8 bits per pixel; grayscale.
+    Gray8,
+    /// 1 bit per pixel; on/off (most significant bit first).
+    BinaryColor,
+}
+
+impl Format {
+    /// Returns the amount of bits used per pixel.
+    pub const fn bits_per_pixel(self) -> u32 {
+        match self {
+            Format::Rgba8888 => 32,
+            Format::Rgb888 => 24,
+            Format::Rgb565Le | Format::Rgb565Be => 16,
+            Format::Gray8 => 8,
+            Format::BinaryColor => 1,
+        }
+    }
+
+    /// Returns the amount of bytes needed by a row of the given `width`.
+    pub const fn row_bytes(self, width: u32) -> u32 {
+        (width * self.bits_per_pixel()).div_ceil(8)
     }
 }
 
@@ -208,17 +257,18 @@ enum _Id {
 
 impl Id {
     fn unique() -> Self {
-        use std::sync::atomic::{self, AtomicU64};
+        use crate::counter::Counter;
 
-        static NEXT_ID: AtomicU64 = AtomicU64::new(0);
+        static NEXT_ID: Counter = Counter::new();
 
-        Self(_Id::Unique(NEXT_ID.fetch_add(1, atomic::Ordering::Relaxed)))
+        Self(_Id::Unique(NEXT_ID.next() as u64))
     }
 
-    fn path(path: impl AsRef<Path>) -> Self {
+    /// Creates a new [`Id`] by hashing the given value.
+    pub fn hash(value: &impl Hash) -> Self {
         let hash = {
             let mut hasher = FxHasher::default();
-            path.as_ref().hash(&mut hasher);
+            value.hash(&mut hasher);
 
             hasher.finish()
         };
@@ -253,7 +303,7 @@ pub enum FilterMethod {
 /// Only when you drop all its clones, the renderer may choose to free
 /// the memory of the [`Handle`]. Be careful!
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Allocation(Arc<Memory>);
+pub struct Allocation(Rc<Memory>);
 
 /// Some memory taken by an [`Allocation`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -265,7 +315,7 @@ pub struct Memory {
 impl Allocation {
     /// Returns a weak reference to the [`Memory`] of the [`Allocation`].
     pub fn downgrade(&self) -> Weak<Memory> {
-        Arc::downgrade(&self.0)
+        Rc::downgrade(&self.0)
     }
 
     /// Upgrades a [`Weak`] memory reference to an [`Allocation`].
@@ -292,7 +342,7 @@ impl Allocation {
 /// Must only be created once the [`Handle`] is allocated in memory.
 #[allow(unsafe_code)]
 pub unsafe fn allocate(handle: &Handle, size: Size<u32>) -> Allocation {
-    Allocation(Arc::new(Memory {
+    Allocation(Rc::new(Memory {
         handle: handle.clone(),
         size,
     }))
@@ -341,10 +391,7 @@ pub trait Renderer: crate::Renderer {
 pub enum Error {
     /// The image data was invalid or could not be decoded.
     #[error("the image data was invalid or could not be decoded: {0}")]
-    Invalid(Arc<dyn std::error::Error + Send + Sync>),
-    /// The image file was not found.
-    #[error("the image file could not be opened: {0}")]
-    Inaccessible(Arc<io::Error>),
+    Invalid(Rc<dyn core::error::Error>),
     /// Loading images is unsupported.
     #[error("loading images is unsupported")]
     Unsupported,

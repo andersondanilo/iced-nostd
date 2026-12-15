@@ -1,4 +1,7 @@
 //! Draw and interact with text.
+use alloc::string::String;
+use alloc::string::ToString;
+
 pub mod editor;
 pub mod highlighter;
 pub mod paragraph;
@@ -12,8 +15,8 @@ use crate::{
     Background, Border, Color, Padding, Pixels, Point, Rectangle, Size,
 };
 
-use std::borrow::Cow;
-use std::hash::{Hash, Hasher};
+use alloc::borrow::Cow;
+use core::hash::{Hash, Hasher};
 
 /// A paragraph.
 #[derive(Debug, Clone, Copy)]

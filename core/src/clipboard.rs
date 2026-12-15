@@ -1,5 +1,7 @@
 //! Access the clipboard.
 
+use alloc::string::String;
+
 /// A buffer for short-term storage and transfer within and between
 /// applications.
 pub trait Clipboard {

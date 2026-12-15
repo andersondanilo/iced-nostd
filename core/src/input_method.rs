@@ -1,7 +1,10 @@
 //! Listen to input method events.
+use alloc::borrow::ToOwned;
+use alloc::string::String;
+
 use crate::{Pixels, Rectangle};
 
-use std::ops::Range;
+use core::ops::Range;
 
 /// The input method strategy of a widget.
 #[derive(Debug, Clone, PartialEq)]

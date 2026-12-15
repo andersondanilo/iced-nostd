@@ -1,4 +1,6 @@
 //! Query or update internal widget state.
+use alloc::boxed::Box;
+
 pub mod focusable;
 pub mod scrollable;
 pub mod text_input;
@@ -10,14 +12,14 @@ pub use text_input::TextInput;
 use crate::widget::Id;
 use crate::{Rectangle, Vector};
 
-use std::any::Any;
-use std::fmt;
-use std::marker::PhantomData;
-use std::sync::Arc;
+use core::any::Any;
+use core::fmt;
+use core::marker::PhantomData;
+use alloc::rc::Rc;
 
 /// A piece of logic that can traverse the widget tree of an application in
 /// order to query or update some widget state.
-pub trait Operation<T = ()>: Send {
+pub trait Operation<T = ()> {
     /// Requests further traversal of the widget tree to keep operating.
     ///
     /// The provided `operate` closure may be called by an [`Operation`]
@@ -250,7 +252,7 @@ where
 /// Maps the output of an [`Operation`] using the given function.
 pub fn map<A, B>(
     operation: impl Operation<A>,
-    f: impl Fn(A) -> B + Send + Sync + 'static,
+    f: impl Fn(A) -> B + 'static,
 ) -> impl Operation<B>
 where
     A: 'static,
@@ -258,7 +260,7 @@ where
 {
     struct Map<O, A, B> {
         operation: O,
-        f: Arc<dyn Fn(A) -> B + Send + Sync>,
+        f: Rc<dyn Fn(A) -> B>,
     }
 
     impl<O, A, B> Operation<B> for Map<O, A, B>
@@ -413,7 +415,7 @@ where
 
     Map {
         operation,
-        f: Arc::new(f),
+        f: Rc::new(f),
     }
 }
 
@@ -425,7 +427,7 @@ pub fn then<A, B, O>(
 ) -> impl Operation<B>
 where
     A: 'static,
-    B: Send + 'static,
+    B: 'static,
     O: Operation<B> + 'static,
 {
     struct Chain<T, O, A, B>
@@ -443,7 +445,7 @@ where
         T: Operation<A> + 'static,
         O: Operation<B> + 'static,
         A: 'static,
-        B: Send + 'static,
+        B: 'static,
     {
         fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<B>)) {
             self.operation.traverse(&mut |operation| {

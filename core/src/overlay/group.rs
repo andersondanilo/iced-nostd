@@ -1,3 +1,6 @@
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 use crate::layout;
 use crate::mouse;
 use crate::overlay;
@@ -26,7 +29,7 @@ where
     pub fn with_children(
         mut children: Vec<overlay::Element<'a, Message, Theme, Renderer>>,
     ) -> Self {
-        use std::cmp;
+        use core::cmp;
 
         children.sort_unstable_by(|a, b| {
             a.as_overlay()

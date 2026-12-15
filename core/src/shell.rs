@@ -1,3 +1,5 @@
+use alloc::vec::Vec;
+
 use crate::InputMethod;
 use crate::event;
 use crate::window;

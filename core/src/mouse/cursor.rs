@@ -75,7 +75,7 @@ impl Cursor {
     }
 }
 
-impl std::ops::Add<Vector> for Cursor {
+impl core::ops::Add<Vector> for Cursor {
     type Output = Self;
 
     fn add(self, translation: Vector) -> Self::Output {
@@ -89,7 +89,7 @@ impl std::ops::Add<Vector> for Cursor {
     }
 }
 
-impl std::ops::Sub<Vector> for Cursor {
+impl core::ops::Sub<Vector> for Cursor {
     type Output = Self;
 
     fn sub(self, translation: Vector) -> Self::Output {
@@ -103,7 +103,7 @@ impl std::ops::Sub<Vector> for Cursor {
     }
 }
 
-impl std::ops::Mul<Transformation> for Cursor {
+impl core::ops::Mul<Transformation> for Cursor {
     type Output = Self;
 
     fn mul(self, transformation: Transformation) -> Self {

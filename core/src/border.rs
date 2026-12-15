@@ -264,7 +264,7 @@ impl From<Radius> for [f32; 4] {
     }
 }
 
-impl std::ops::Mul<f32> for Radius {
+impl core::ops::Mul<f32> for Radius {
     type Output = Self;
 
     fn mul(self, scale: f32) -> Self::Output {

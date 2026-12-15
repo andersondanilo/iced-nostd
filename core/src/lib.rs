@@ -6,9 +6,31 @@
 //! ![The foundations of the Iced ecosystem](https://github.com/iced-rs/iced/blob/0525d76ff94e828b7b21634fa94a747022001c83/docs/graphs/foundations.png?raw=true)
 //!
 //! [Iced]: https://github.com/iced-rs/iced
+//!
+//! # `no_std`
+//! This is a fork of `iced_core` 0.14 that only depends on `core` and `alloc`,
+//! so it can run on microcontrollers like the ESP32-C2 (`riscv32imc`), which
+//! lack an operating system, a floating point unit and atomic compare-and-swap
+//! instructions. Notable differences with upstream:
+//!
+//! - [`time::Instant`] is a custom monotonic clock fed by the platform through
+//!   [`time::set_now`].
+//! - Shared ownership uses [`alloc::rc::Rc`] instead of `Arc`.
+//! - [`Bytes`] and [`SmolStr`] are minimal, `Rc`-based replacements of the
+//!   `bytes` and `smol_str` crates; [`Bytes`] can borrow `'static` data
+//!   (e.g. assets in flash) without copying it.
+//! - The extended palettes of the built-in themes are precomputed constants.
+//! - Window decorations, file system paths, SVG and other desktop concepts
+//!   were removed.
+#![no_std]
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/iced-rs/iced/9ab6923e943f784985e9ef9ca28b10278297225d/docs/logo.svg"
 )]
+extern crate alloc;
+
+#[cfg(any(test, feature = "std"))]
+extern crate std;
+
 pub mod alignment;
 pub mod animation;
 pub mod border;
@@ -24,7 +46,6 @@ pub mod mouse;
 pub mod overlay;
 pub mod padding;
 pub mod renderer;
-pub mod svg;
 pub mod text;
 pub mod theme;
 pub mod time;
@@ -33,6 +54,9 @@ pub mod widget;
 pub mod window;
 
 mod angle;
+mod bytes;
+mod counter;
+mod smol_str;
 mod background;
 mod color;
 mod content_fit;
@@ -76,7 +100,6 @@ pub use settings::Settings;
 pub use shadow::Shadow;
 pub use shell::Shell;
 pub use size::Size;
-pub use svg::Svg;
 pub use text::Text;
 pub use theme::Theme;
 pub use transformation::Transformation;
@@ -85,7 +108,7 @@ pub use widget::Widget;
 
 pub use bytes::Bytes;
 pub use smol_str::SmolStr;
-pub use std::convert::Infallible as Never;
+pub use core::convert::Infallible as Never;
 
 /// A function that can _never_ be called.
 ///

@@ -1,5 +1,5 @@
 //! Load and use fonts.
-use std::hash::Hash;
+use core::hash::Hash;
 
 /// A font.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]

@@ -1,3 +1,5 @@
+use alloc::vec;
+
 use crate::event;
 use crate::layout;
 use crate::mouse;

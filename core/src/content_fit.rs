@@ -1,7 +1,7 @@
 //! Control the fit of some content (like an image) within a space.
 use crate::Size;
 
-use std::fmt;
+use core::fmt;
 
 /// The strategy used to fit the contents of a widget to its bounding box.
 ///

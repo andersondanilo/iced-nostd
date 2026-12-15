@@ -20,6 +20,8 @@
 //!         .into()
 //! }
 //! ```
+use alloc::boxed::Box;
+
 use crate::alignment;
 use crate::layout;
 use crate::mouse;

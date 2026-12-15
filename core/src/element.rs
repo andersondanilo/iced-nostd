@@ -1,3 +1,6 @@
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 use crate::layout;
 use crate::mouse;
 use crate::overlay;
@@ -9,7 +12,7 @@ use crate::{
     Vector, Widget,
 };
 
-use std::borrow::Borrow;
+use alloc::borrow::Borrow;
 
 /// A generic [`Widget`].
 ///

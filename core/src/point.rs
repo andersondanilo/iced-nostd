@@ -1,7 +1,7 @@
 use crate::Vector;
 
 use num_traits::{Float, Num};
-use std::fmt;
+use core::fmt;
 
 /// A 2D point.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -60,9 +60,9 @@ impl<T> From<Point<T>> for [T; 2] {
     }
 }
 
-impl<T> std::ops::Add<Vector<T>> for Point<T>
+impl<T> core::ops::Add<Vector<T>> for Point<T>
 where
-    T: std::ops::Add<Output = T>,
+    T: core::ops::Add<Output = T>,
 {
     type Output = Self;
 
@@ -74,9 +74,9 @@ where
     }
 }
 
-impl<T> std::ops::AddAssign<Vector<T>> for Point<T>
+impl<T> core::ops::AddAssign<Vector<T>> for Point<T>
 where
-    T: std::ops::AddAssign,
+    T: core::ops::AddAssign,
 {
     fn add_assign(&mut self, vector: Vector<T>) {
         self.x += vector.x;
@@ -84,9 +84,9 @@ where
     }
 }
 
-impl<T> std::ops::Sub<Vector<T>> for Point<T>
+impl<T> core::ops::Sub<Vector<T>> for Point<T>
 where
-    T: std::ops::Sub<Output = T>,
+    T: core::ops::Sub<Output = T>,
 {
     type Output = Self;
 
@@ -98,9 +98,9 @@ where
     }
 }
 
-impl<T> std::ops::SubAssign<Vector<T>> for Point<T>
+impl<T> core::ops::SubAssign<Vector<T>> for Point<T>
 where
-    T: std::ops::SubAssign,
+    T: core::ops::SubAssign,
 {
     fn sub_assign(&mut self, vector: Vector<T>) {
         self.x -= vector.x;
@@ -108,9 +108,9 @@ where
     }
 }
 
-impl<T> std::ops::Sub<Point<T>> for Point<T>
+impl<T> core::ops::Sub<Point<T>> for Point<T>
 where
-    T: std::ops::Sub<Output = T>,
+    T: core::ops::Sub<Output = T>,
 {
     type Output = Vector<T>;
 

@@ -1,3 +1,6 @@
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
 use crate::alignment;
 use crate::{Padding, Point, Radians, Size, Vector};
 
@@ -79,7 +82,7 @@ impl Rectangle<f32> {
             (top_right.y - top_left.y).atan2(top_right.x - top_left.x);
 
         let rotation = if rotation < 0.0 {
-            2.0 * std::f32::consts::PI + rotation
+            2.0 * core::f32::consts::PI + rotation
         } else {
             rotation
         };
@@ -90,7 +93,7 @@ impl Rectangle<f32> {
                 (top_right.y + bottom_left.y) / 2.0,
             );
 
-            let rotation = -rotation - std::f32::consts::PI * 2.0;
+            let rotation = -rotation - core::f32::consts::PI * 2.0;
 
             Point::new(
                 center.x + (top_left.x - center.x) * rotation.cos()
@@ -341,7 +344,7 @@ impl Rectangle<f32> {
     }
 }
 
-impl std::ops::Mul<f32> for Rectangle<f32> {
+impl core::ops::Mul<f32> for Rectangle<f32> {
     type Output = Self;
 
     fn mul(self, scale: f32) -> Self {
@@ -365,9 +368,9 @@ impl From<Rectangle<u32>> for Rectangle<f32> {
     }
 }
 
-impl<T> std::ops::Add<Vector<T>> for Rectangle<T>
+impl<T> core::ops::Add<Vector<T>> for Rectangle<T>
 where
-    T: std::ops::Add<Output = T>,
+    T: core::ops::Add<Output = T>,
 {
     type Output = Rectangle<T>;
 
@@ -380,9 +383,9 @@ where
     }
 }
 
-impl<T> std::ops::Sub<Vector<T>> for Rectangle<T>
+impl<T> core::ops::Sub<Vector<T>> for Rectangle<T>
 where
-    T: std::ops::Sub<Output = T>,
+    T: core::ops::Sub<Output = T>,
 {
     type Output = Rectangle<T>;
 

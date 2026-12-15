@@ -1,7 +1,10 @@
 //! Configure your application.
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use crate::{Font, Pixels};
 
-use std::borrow::Cow;
+use alloc::borrow::Cow;
 
 /// The settings of an iced program.
 #[derive(Debug, Clone)]

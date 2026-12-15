@@ -1,7 +1,9 @@
-use std::borrow;
-use std::sync::atomic::{self, AtomicUsize};
+use alloc::borrow;
+use alloc::string::String;
 
-static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
+use crate::counter::Counter;
+
+static NEXT_ID: Counter = Counter::new();
 
 /// The identifier of a generic widget.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -17,7 +19,7 @@ impl Id {
     ///
     /// This function produces a different [`Id`] every time it is called.
     pub fn unique() -> Self {
-        let id = NEXT_ID.fetch_add(1, atomic::Ordering::Relaxed);
+        let id = NEXT_ID.next();
 
         Self(Internal::Unique(id))
     }

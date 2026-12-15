@@ -1,7 +1,7 @@
 //! Highlight text.
 use crate::Color;
 
-use std::ops::Range;
+use core::ops::Range;
 
 /// A type capable of highlighting text.
 ///
@@ -50,7 +50,7 @@ impl Highlighter for PlainText {
     type Settings = ();
     type Highlight = ();
 
-    type Iterator<'a> = std::iter::Empty<(Range<usize>, Self::Highlight)>;
+    type Iterator<'a> = core::iter::Empty<(Range<usize>, Self::Highlight)>;
 
     fn new(_settings: &Self::Settings) -> Self {
         Self
@@ -61,7 +61,7 @@ impl Highlighter for PlainText {
     fn change_line(&mut self, _line: usize) {}
 
     fn highlight_line(&mut self, _line: &str) -> Self::Iterator<'_> {
-        std::iter::empty()
+        core::iter::empty()
     }
 
     fn current_line(&self) -> usize {

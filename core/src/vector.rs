@@ -20,9 +20,9 @@ impl Vector {
     pub const ZERO: Self = Self::new(0.0, 0.0);
 }
 
-impl<T> std::ops::Neg for Vector<T>
+impl<T> core::ops::Neg for Vector<T>
 where
-    T: std::ops::Neg<Output = T>,
+    T: core::ops::Neg<Output = T>,
 {
     type Output = Self;
 
@@ -31,9 +31,9 @@ where
     }
 }
 
-impl<T> std::ops::Add for Vector<T>
+impl<T> core::ops::Add for Vector<T>
 where
-    T: std::ops::Add<Output = T>,
+    T: core::ops::Add<Output = T>,
 {
     type Output = Self;
 
@@ -42,9 +42,9 @@ where
     }
 }
 
-impl<T> std::ops::AddAssign for Vector<T>
+impl<T> core::ops::AddAssign for Vector<T>
 where
-    T: std::ops::AddAssign,
+    T: core::ops::AddAssign,
 {
     fn add_assign(&mut self, b: Self) {
         self.x += b.x;
@@ -52,9 +52,9 @@ where
     }
 }
 
-impl<T> std::ops::Sub for Vector<T>
+impl<T> core::ops::Sub for Vector<T>
 where
-    T: std::ops::Sub<Output = T>,
+    T: core::ops::Sub<Output = T>,
 {
     type Output = Self;
 
@@ -63,9 +63,9 @@ where
     }
 }
 
-impl<T> std::ops::SubAssign for Vector<T>
+impl<T> core::ops::SubAssign for Vector<T>
 where
-    T: std::ops::SubAssign,
+    T: core::ops::SubAssign,
 {
     fn sub_assign(&mut self, b: Self) {
         self.x -= b.x;
@@ -73,9 +73,9 @@ where
     }
 }
 
-impl<T> std::ops::Mul<T> for Vector<T>
+impl<T> core::ops::Mul<T> for Vector<T>
 where
-    T: std::ops::Mul<Output = T> + Copy,
+    T: core::ops::Mul<Output = T> + Copy,
 {
     type Output = Self;
 
@@ -84,9 +84,9 @@ where
     }
 }
 
-impl<T> std::ops::MulAssign<T> for Vector<T>
+impl<T> core::ops::MulAssign<T> for Vector<T>
 where
-    T: std::ops::MulAssign + Copy,
+    T: core::ops::MulAssign + Copy,
 {
     fn mul_assign(&mut self, scale: T) {
         self.x *= scale;
@@ -94,9 +94,9 @@ where
     }
 }
 
-impl<T> std::ops::Div<T> for Vector<T>
+impl<T> core::ops::Div<T> for Vector<T>
 where
-    T: std::ops::Div<Output = T> + Copy,
+    T: core::ops::Div<Output = T> + Copy,
 {
     type Output = Self;
 
@@ -105,9 +105,9 @@ where
     }
 }
 
-impl<T> std::ops::DivAssign<T> for Vector<T>
+impl<T> core::ops::DivAssign<T> for Vector<T>
 where
-    T: std::ops::DivAssign + Copy,
+    T: core::ops::DivAssign + Copy,
 {
     fn div_assign(&mut self, scale: T) {
         self.x /= scale;

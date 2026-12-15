@@ -1,3 +1,6 @@
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 pub use crate::Overlay;
 
 use crate::layout;

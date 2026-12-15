@@ -3,7 +3,7 @@ use crate::mouse::Button;
 use crate::time::Instant;
 use crate::{Point, Transformation};
 
-use std::ops::Mul;
+use core::ops::Mul;
 
 /// A mouse click.
 #[derive(Debug, Clone, Copy)]

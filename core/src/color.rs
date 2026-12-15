@@ -1,3 +1,7 @@
+
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
 /// A color in the `sRGB` color space.
 ///
 /// # String Representation
@@ -204,7 +208,7 @@ impl From<[f32; 4]> for Color {
 pub enum ParseError {
     /// The string could not be parsed to valid integers.
     #[error(transparent)]
-    ParseIntError(#[from] std::num::ParseIntError),
+    ParseIntError(#[from] core::num::ParseIntError),
     /// The string is of invalid length.
     #[error(
         "expected hex string of length 3, 4, 6 or 8 excluding optional prefix '#', found {0}"
@@ -212,14 +216,14 @@ pub enum ParseError {
     InvalidLength(usize),
 }
 
-impl std::str::FromStr for Color {
+impl core::str::FromStr for Color {
     type Err = ParseError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let hex = s.strip_prefix('#').unwrap_or(s);
 
         let parse_channel =
-            |from: usize, to: usize| -> Result<f32, std::num::ParseIntError> {
+            |from: usize, to: usize| -> Result<f32, core::num::ParseIntError> {
                 let num =
                     usize::from_str_radix(&hex[from..=to], 16)? as f32 / 255.0;
 
@@ -257,8 +261,8 @@ impl std::str::FromStr for Color {
     }
 }
 
-impl std::fmt::Display for Color {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl core::fmt::Display for Color {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let [r, g, b, a] = self.into_rgba8();
 
         if self.a == 1.0 {
@@ -313,6 +317,8 @@ macro_rules! color {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use alloc::string::ToString;
 
     #[test]
     fn parse() {

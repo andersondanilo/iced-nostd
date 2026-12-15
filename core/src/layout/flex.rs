@@ -1,4 +1,6 @@
 //! Distribute elements using a flex-based layout.
+use alloc::vec::Vec;
+
 // This code is heavily inspired by the [`druid`] codebase.
 //
 // [`druid`]: https://github.com/xi-editor/druid

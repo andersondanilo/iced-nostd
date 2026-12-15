@@ -1,7 +1,7 @@
 use crate::{Point, Rectangle, Size, Vector};
 
 use glam::{Mat4, Vec3, Vec4};
-use std::ops::Mul;
+use core::ops::Mul;
 
 /// A 2D transformation matrix.
 #[derive(Debug, Clone, Copy, PartialEq)]

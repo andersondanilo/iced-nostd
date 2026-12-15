@@ -1,4 +1,6 @@
 //! Display interactive elements on top of other widgets.
+use alloc::vec::Vec;
+
 mod element;
 mod group;
 mod nested;

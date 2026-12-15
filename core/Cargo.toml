@@ -1,6 +1,6 @@
 [package]
 name = "iced_core"
-description = "The essential ideas of iced"
+description = "The essential ideas of iced (no_std fork for embedded targets)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,27 +9,31 @@ repository.workspace = true
 homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
+rust-version.workspace = true
 
 [lints]
 workspace = true
 
 [features]
+default = []
+# Uses `std` where it adds value (e.g. a real monotonic clock for `time::Instant::now`).
+std = ["thiserror/std"]
 advanced = []
 crisp = []
+image = []
 basic-shaping = []
 advanced-shaping = []
+serde = ["dep:serde"]
 
 [dependencies]
 bitflags.workspace = true
-bytes.workspace = true
 glam.workspace = true
-lilt.workspace = true
+libm.workspace = true
 log.workspace = true
 num-traits.workspace = true
 rustc-hash.workspace = true
-smol_str.workspace = true
 thiserror.workspace = true
-web-time.workspace = true
+unicode-segmentation.workspace = true
 
 serde.workspace = true
 serde.optional = true

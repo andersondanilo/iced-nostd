@@ -1,4 +1,8 @@
 //! Draw paragraphs.
+use alloc::borrow::ToOwned;
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use crate::alignment;
 use crate::text::{
     Alignment, Difference, Hit, LineHeight, Shaping, Span, Text, Wrapping,
