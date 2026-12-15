@@ -4,7 +4,7 @@
 //! ```no_run
 //! # mod iced { pub mod widget { pub use iced_widget::*; } }
 //! # pub type State = ();
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! use iced::widget::rule;
 //!
 //! #[derive(Clone)]
@@ -16,6 +16,11 @@
 //!     rule::horizontal(2).into()
 //! }
 //! ```
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::boxed::Box;
+
 use crate::core;
 use crate::core::border;
 use crate::core::layout;
@@ -56,7 +61,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::rule;
 ///
 /// #[derive(Clone)]
@@ -68,7 +73,7 @@ where
 ///     rule::horizontal(2).into()
 /// }
 /// ```
-pub struct Rule<'a, Theme = crate::Theme>
+pub struct Rule<'a, Theme>
 where
     Theme: Catalog,
 {

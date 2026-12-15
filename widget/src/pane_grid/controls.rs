@@ -7,8 +7,8 @@ use crate::core::{self, Element};
 pub struct Controls<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Theme: container::Catalog,
     Renderer: core::Renderer,

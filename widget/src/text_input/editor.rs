@@ -1,3 +1,7 @@
+use alloc::string::ToString;
+
+use alloc::string::String;
+
 use crate::text_input::{Cursor, Value};
 
 pub struct Editor<'a> {

@@ -1,3 +1,6 @@
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 use crate::core::alignment;
 use crate::core::layout;
 use crate::core::mouse;
@@ -17,8 +20,8 @@ pub struct Rich<
     'a,
     Link,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Link: Clone + 'static,
     Theme: Catalog,

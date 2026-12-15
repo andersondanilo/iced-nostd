@@ -1,11 +1,32 @@
 //! Use the built-in widgets or create your own.
+//!
+//! # `no_std`
+//! This is a fork of `iced_widget` 0.14 that only depends on `iced_core`,
+//! `core` and `alloc`, so it can be used on microcontrollers like the
+//! ESP32-C2 together with a renderer for small displays (e.g. one based on
+//! `embedded-graphics`).
+//!
+//! Since there is no default renderer, widget types do not have default
+//! `Theme` and `Renderer` type parameters. Define your own aliases instead:
+//!
+//! ```ignore
+//! pub type Element<'a, Message> =
+//!     iced_widget::core::Element<'a, Message, iced_widget::Theme, MyRenderer>;
+//! ```
+//!
+//! The `canvas`, `shader`, `svg`, `qr_code`, `markdown` and `lazy` widgets
+//! of upstream iced are not available.
+#![no_std]
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/iced-rs/iced/9ab6923e943f784985e9ef9ca28b10278297225d/docs/logo.svg"
 )]
 #![cfg_attr(docsrs, feature(doc_cfg))]
-pub use iced_renderer as renderer;
-pub use iced_renderer::core;
-pub use iced_renderer::graphics;
+extern crate alloc;
+
+#[cfg(feature = "std")]
+extern crate std;
+
+pub use iced_core as core;
 
 pub use core::widget::Id;
 
@@ -46,12 +67,6 @@ pub mod vertical_slider;
 mod helpers;
 
 pub use helpers::*;
-
-#[cfg(feature = "lazy")]
-mod lazy;
-
-#[cfg(feature = "lazy")]
-pub use crate::lazy::helpers::*;
 
 #[doc(no_inline)]
 pub use button::Button;
@@ -110,20 +125,6 @@ pub use tooltip::Tooltip;
 #[doc(no_inline)]
 pub use vertical_slider::VerticalSlider;
 
-#[cfg(feature = "wgpu")]
-pub mod shader;
-
-#[cfg(feature = "wgpu")]
-#[doc(no_inline)]
-pub use shader::Shader;
-
-#[cfg(feature = "svg")]
-pub mod svg;
-
-#[cfg(feature = "svg")]
-#[doc(no_inline)]
-pub use svg::Svg;
-
 #[cfg(feature = "image")]
 pub mod image;
 
@@ -131,23 +132,5 @@ pub mod image;
 #[doc(no_inline)]
 pub use image::Image;
 
-#[cfg(feature = "canvas")]
-pub mod canvas;
-
-#[cfg(feature = "canvas")]
-#[doc(no_inline)]
-pub use canvas::Canvas;
-
-#[cfg(feature = "qr_code")]
-pub mod qr_code;
-
-#[cfg(feature = "qr_code")]
-#[doc(no_inline)]
-pub use qr_code::QRCode;
-
-#[cfg(feature = "markdown")]
-pub mod markdown;
-
 pub use crate::core::theme::{self, Theme};
 pub use action::Action;
-pub use renderer::Renderer;

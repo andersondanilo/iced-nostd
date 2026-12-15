@@ -4,7 +4,7 @@
 //! ```no_run
 //! # mod iced { pub mod widget { pub use iced_widget::*; } }
 //! # pub type State = ();
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! use iced::widget::container;
 //!
 //! enum Message {
@@ -19,6 +19,9 @@
 //!         .into()
 //! }
 //! ```
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 use crate::core::alignment::{self, Alignment};
 use crate::core::border::{self, Border};
 use crate::core::gradient::{self, Gradient};
@@ -41,7 +44,7 @@ use crate::core::{
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::container;
 ///
 /// enum Message {
@@ -59,8 +62,8 @@ use crate::core::{
 pub struct Container<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Theme: Catalog,
     Renderer: core::Renderer,

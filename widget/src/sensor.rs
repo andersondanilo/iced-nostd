@@ -1,4 +1,9 @@
 //! Generate messages when content pops in and out of view.
+use alloc::borrow::ToOwned;
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::core::layout;
 use crate::core::mouse;
 use crate::core::overlay;
@@ -19,8 +24,8 @@ pub struct Sensor<
     'a,
     Key,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > {
     content: Element<'a, Message, Theme, Renderer>,
     key: Key,

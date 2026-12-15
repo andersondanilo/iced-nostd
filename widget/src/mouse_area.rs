@@ -1,4 +1,8 @@
 //! A container for capturing mouse events.
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::core::layout;
 use crate::core::mouse;
 use crate::core::overlay;
@@ -14,8 +18,8 @@ use crate::core::{
 pub struct MouseArea<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > {
     content: Element<'a, Message, Theme, Renderer>,
     on_press: Option<Message>,
@@ -181,7 +185,7 @@ where
     }
 
     fn diff(&self, tree: &mut Tree) {
-        tree.diff_children(std::slice::from_ref(&self.content));
+        tree.diff_children(::core::slice::from_ref(&self.content));
     }
 
     fn size(&self) -> Size<Length> {

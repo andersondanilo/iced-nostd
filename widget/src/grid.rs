@@ -1,4 +1,9 @@
 //! Distribute content on a grid.
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::vec::Vec;
+
 use crate::core::layout::{self, Layout};
 use crate::core::mouse;
 use crate::core::overlay;
@@ -10,7 +15,7 @@ use crate::core::{
 };
 
 /// A container that distributes its contents on a responsive grid.
-pub struct Grid<'a, Message, Theme = crate::Theme, Renderer = crate::Renderer> {
+pub struct Grid<'a, Message, Theme, Renderer> {
     spacing: f32,
     columns: Constraint,
     width: Option<Pixels>,
@@ -126,7 +131,7 @@ where
     }
 }
 
-impl<Message, Renderer> Default for Grid<'_, Message, Renderer>
+impl<Message, Theme, Renderer> Default for Grid<'_, Message, Theme, Renderer>
 where
     Renderer: crate::core::Renderer,
 {

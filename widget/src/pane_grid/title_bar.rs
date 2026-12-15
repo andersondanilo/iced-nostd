@@ -1,3 +1,6 @@
+use alloc::boxed::Box;
+use alloc::vec;
+
 use crate::container;
 use crate::core::layout;
 use crate::core::mouse;
@@ -16,8 +19,8 @@ use crate::pane_grid::controls::Controls;
 pub struct TitleBar<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Theme: container::Catalog,
     Renderer: core::Renderer,

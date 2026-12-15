@@ -2,8 +2,8 @@
 //!
 //! # Example
 //! ```no_run
-//! # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! #
 //! use iced::widget::pick_list;
 //!
@@ -49,8 +49,8 @@
 //!     }
 //! }
 //!
-//! impl std::fmt::Display for Fruit {
-//!     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+//! impl ::core::fmt::Display for Fruit {
+//!     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
 //!         f.write_str(match self {
 //!             Self::Apple => "Apple",
 //!             Self::Orange => "Orange",
@@ -60,6 +60,11 @@
 //!     }
 //! }
 //! ```
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::string::ToString;
+use alloc::vec::Vec;
+
 use crate::core::alignment;
 use crate::core::keyboard;
 use crate::core::layout;
@@ -77,15 +82,15 @@ use crate::core::{
 };
 use crate::overlay::menu::{self, Menu};
 
-use std::borrow::Borrow;
-use std::f32;
+use ::alloc::borrow::Borrow;
+use ::core::f32;
 
 /// A widget for selecting a single value from a list of options.
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::pick_list;
 ///
@@ -131,8 +136,8 @@ use std::f32;
 ///     }
 /// }
 ///
-/// impl std::fmt::Display for Fruit {
-///     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+/// impl ::core::fmt::Display for Fruit {
+///     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
 ///         f.write_str(match self {
 ///             Self::Apple => "Apple",
 ///             Self::Orange => "Orange",
@@ -148,8 +153,8 @@ pub struct PickList<
     L,
     V,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     T: ToString + PartialEq + Clone,
     L: Borrow<[T]> + 'a,

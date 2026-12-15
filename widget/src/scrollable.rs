@@ -4,7 +4,7 @@
 //! ```no_run
 //! # mod iced { pub mod widget { pub use iced_widget::*; } }
 //! # pub type State = ();
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! use iced::widget::{column, scrollable, space};
 //!
 //! enum Message {
@@ -19,6 +19,15 @@
 //!     ]).into()
 //! }
 //! ```
+use alloc::string::ToString;
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::container;
 use crate::core::alignment;
 use crate::core::border::{self, Border};
@@ -49,7 +58,7 @@ pub use operation::scrollable::{AbsoluteOffset, RelativeOffset};
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{column, scrollable, space};
 ///
 /// enum Message {
@@ -67,8 +76,8 @@ pub use operation::scrollable::{AbsoluteOffset, RelativeOffset};
 pub struct Scrollable<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Theme: Catalog,
     Renderer: text::Renderer,
@@ -416,7 +425,7 @@ where
     }
 
     fn diff(&self, tree: &mut Tree) {
-        tree.diff_children(std::slice::from_ref(&self.content));
+        tree.diff_children(::core::slice::from_ref(&self.content));
     }
 
     fn size(&self) -> Size<Length> {

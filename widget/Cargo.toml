@@ -1,6 +1,6 @@
 [package]
 name = "iced_widget"
-description = "The built-in widgets for iced"
+description = "The built-in widgets for iced (no_std fork for embedded targets)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -9,6 +9,7 @@ repository.workspace = true
 homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
+rust-version.workspace = true
 
 [lints]
 workspace = true
@@ -18,34 +19,17 @@ rustdoc-args = ["--cfg", "docsrs"]
 all-features = true
 
 [features]
-lazy = ["ouroboros"]
-image = ["iced_renderer/image"]
-svg = ["iced_renderer/svg"]
-canvas = ["iced_renderer/geometry"]
-qr_code = ["canvas", "dep:qrcode"]
-wgpu = ["iced_renderer/wgpu-bare"]
-markdown = ["dep:pulldown-cmark"]
-highlighter = ["dep:iced_highlighter"]
-advanced = []
-crisp = []
+default = []
+std = ["iced_core/std", "thiserror/std"]
+image = ["iced_core/image"]
+advanced = ["iced_core/advanced"]
+crisp = ["iced_core/crisp"]
 
 [dependencies]
-iced_renderer.workspace = true
+iced_core.workspace = true
 
-num-traits.workspace = true
 log.workspace = true
+num-traits.workspace = true
 rustc-hash.workspace = true
 thiserror.workspace = true
 unicode-segmentation.workspace = true
-
-ouroboros.workspace = true
-ouroboros.optional = true
-
-qrcode.workspace = true
-qrcode.optional = true
-
-pulldown-cmark.workspace = true
-pulldown-cmark.optional = true
-
-iced_highlighter.workspace = true
-iced_highlighter.optional = true

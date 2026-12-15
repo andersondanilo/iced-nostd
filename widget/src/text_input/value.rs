@@ -1,3 +1,8 @@
+use alloc::string::ToString;
+
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use unicode_segmentation::UnicodeSegmentation;
 
 /// The value of a [`TextInput`].
@@ -113,14 +118,14 @@ impl Value {
 
     /// Removes the graphemes from `start` to `end`.
     pub fn remove_many(&mut self, start: usize, end: usize) {
-        let _ = self.graphemes.splice(start..end, std::iter::empty());
+        let _ = self.graphemes.splice(start..end, ::core::iter::empty());
     }
 
     /// Returns a new [`Value`] with all its graphemes replaced with the
     /// dot ('•') character.
     pub fn secure(&self) -> Self {
         Self {
-            graphemes: std::iter::repeat_n(
+            graphemes: ::core::iter::repeat_n(
                 String::from("•"),
                 self.graphemes.len(),
             )
@@ -129,8 +134,8 @@ impl Value {
     }
 }
 
-impl std::fmt::Display for Value {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl ::core::fmt::Display for Value {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         f.write_str(&self.graphemes.concat())
     }
 }

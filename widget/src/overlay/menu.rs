@@ -1,4 +1,10 @@
 //! Build and show dropdown menus.
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::boxed::Box;
+use alloc::string::ToString;
+
 use crate::core::alignment;
 use crate::core::border::{self, Border};
 use crate::core::layout::{self, Layout};
@@ -22,8 +28,8 @@ pub struct Menu<
     'b,
     T,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Theme: Catalog,
     Renderer: text::Renderer,
@@ -378,7 +384,7 @@ where
         renderer: &Renderer,
         limits: &layout::Limits,
     ) -> layout::Node {
-        use std::f32;
+        use ::core::f32;
 
         let text_size =
             self.text_size.unwrap_or_else(|| renderer.default_size());

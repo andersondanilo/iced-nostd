@@ -1,4 +1,9 @@
 //! Helper functions to create pure widgets.
+use alloc::string::String;
+use alloc::string::ToString;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::button::{self, Button};
 use crate::checkbox::{self, Checkbox};
 use crate::combo_box::{self, ComboBox};
@@ -27,8 +32,8 @@ use crate::{
     Column, Grid, MouseArea, Pin, Responsive, Row, Sensor, Space, Stack, Themer,
 };
 
-use std::borrow::Borrow;
-use std::ops::RangeInclusive;
+use ::alloc::borrow::Borrow;
+use ::core::ops::RangeInclusive;
 
 pub use crate::table::table;
 
@@ -40,7 +45,7 @@ pub use crate::table::table;
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{button, column};
 ///
 /// #[derive(Debug, Clone)]
@@ -74,7 +79,7 @@ macro_rules! column {
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{button, row};
 ///
 /// #[derive(Debug, Clone)]
@@ -132,7 +137,7 @@ macro_rules! grid {
 ///
 /// This macro uses the same syntax as [`format!`], but creates a new [`Text`] widget instead.
 ///
-/// See [the formatting documentation in `std::fmt`](std::fmt)
+/// See [the formatting documentation in `::core::fmt`](::core::fmt)
 /// for details of the macro argument syntax.
 ///
 /// # Examples
@@ -180,7 +185,7 @@ macro_rules! text {
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::core::*; }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::font;
 /// use iced::widget::{rich_text, span};
 /// use iced::{color, never, Font};
@@ -219,7 +224,7 @@ macro_rules! rich_text {
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::container;
 ///
 /// enum Message {
@@ -251,7 +256,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let center = container("Center!").center(Fill);
 /// ```
 ///
@@ -273,7 +278,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let center_x = container("Horizontal Center!").center_x(Fill);
 /// ```
 ///
@@ -295,7 +300,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let center_y = container("Vertical Center!").center_y(Fill);
 /// ```
 ///
@@ -317,7 +322,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let right = container("Right!").align_right(Fill);
 /// ```
 ///
@@ -339,7 +344,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let right_center = container("Bottom Center!").align_right(Fill).center_y(Fill);
 /// ```
 ///
@@ -363,7 +368,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let bottom = container("Bottom!").align_bottom(Fill);
 /// ```
 ///
@@ -385,7 +390,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let bottom_center = container("Bottom Center!").center_x(Fill).align_bottom(Fill);
 /// ```
 ///
@@ -409,7 +414,7 @@ where
 /// ```rust,no_run
 /// # use iced_widget::core::Length::Fill;
 /// # use iced_widget::Container;
-/// # fn container<A>(x: A) -> Container<'static, ()> { unreachable!() }
+/// # fn container<A>(x: A) -> Container<'static, (), iced_widget::Theme, ()> { unreachable!() }
 /// let bottom_right = container("Bottom!").align_right(Fill).align_bottom(Fill);
 /// ```
 ///
@@ -434,7 +439,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::core::Length::Fill; }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::pin;
 /// use iced::Fill;
 ///
@@ -466,7 +471,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{column, text};
 ///
 /// enum Message {
@@ -494,7 +499,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{keyed_column, text};
 ///
 /// enum Message {
@@ -525,7 +530,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{row, text};
 ///
 /// enum Message {
@@ -1028,7 +1033,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{column, scrollable, space};
 ///
 /// enum Message {
@@ -1059,7 +1064,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::button;
 ///
 /// #[derive(Clone)]
@@ -1090,7 +1095,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{container, tooltip};
 ///
 /// enum Message {
@@ -1123,7 +1128,7 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
 /// # pub type State = ();
 /// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::core::Theme, ()>;
 /// use iced::widget::text;
@@ -1169,7 +1174,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::core::*; }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::font;
 /// use iced::widget::{rich_text, span};
 /// use iced::{color, never, Font};
@@ -1214,7 +1219,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::core::*; }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::font;
 /// use iced::widget::{rich_text, span};
 /// use iced::{color, never, Font};
@@ -1241,16 +1246,12 @@ pub fn span<'a, Link, Font>(
     text::Span::new(text)
 }
 
-#[cfg(feature = "markdown")]
-#[doc(inline)]
-pub use crate::markdown::view as markdown;
-
 /// Creates a new [`Checkbox`].
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::checkbox;
 ///
@@ -1294,8 +1295,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::{column, radio};
 ///
@@ -1369,8 +1370,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::toggler;
 ///
@@ -1413,8 +1414,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::text_input;
 ///
@@ -1459,13 +1460,13 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::text_editor;
 ///
 /// struct State {
-///    content: text_editor::Content,
+///    content: text_editor::Content<()>,
 /// }
 ///
 /// #[derive(Debug, Clone)]
@@ -1505,8 +1506,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::slider;
 ///
@@ -1532,12 +1533,12 @@ where
 /// }
 /// ```
 pub fn slider<'a, T, Message, Theme>(
-    range: std::ops::RangeInclusive<T>,
+    range: ::core::ops::RangeInclusive<T>,
     value: T,
     on_change: impl Fn(T) -> Message + 'a,
 ) -> Slider<'a, T, Message, Theme>
 where
-    T: Copy + From<u8> + std::cmp::PartialOrd,
+    T: Copy + From<u8> + ::core::cmp::PartialOrd,
     Message: Clone,
     Theme: slider::Catalog + 'a,
 {
@@ -1550,8 +1551,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::vertical_slider;
 ///
@@ -1577,12 +1578,12 @@ where
 /// }
 /// ```
 pub fn vertical_slider<'a, T, Message, Theme>(
-    range: std::ops::RangeInclusive<T>,
+    range: ::core::ops::RangeInclusive<T>,
     value: T,
     on_change: impl Fn(T) -> Message + 'a,
 ) -> VerticalSlider<'a, T, Message, Theme>
 where
-    T: Copy + From<u8> + std::cmp::PartialOrd,
+    T: Copy + From<u8> + ::core::cmp::PartialOrd,
     Message: Clone,
     Theme: vertical_slider::Catalog + 'a,
 {
@@ -1595,8 +1596,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::pick_list;
 ///
@@ -1642,8 +1643,8 @@ where
 ///     }
 /// }
 ///
-/// impl std::fmt::Display for Fruit {
-///     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+/// impl ::core::fmt::Display for Fruit {
+///     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
 ///         f.write_str(match self {
 ///             Self::Apple => "Apple",
 ///             Self::Orange => "Orange",
@@ -1675,8 +1676,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::combo_box;
 ///
@@ -1716,8 +1717,8 @@ where
 ///     }
 /// }
 ///
-/// impl std::fmt::Display for Fruit {
-///     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+/// impl ::core::fmt::Display for Fruit {
+///     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
 ///         f.write_str(match self {
 ///             Self::Apple => "Apple",
 ///             Self::Orange => "Orange",
@@ -1734,7 +1735,7 @@ pub fn combo_box<'a, T, Message, Theme, Renderer>(
     on_selected: impl Fn(T) -> Message + 'static,
 ) -> ComboBox<'a, T, Message, Theme, Renderer>
 where
-    T: std::fmt::Display + Clone,
+    T: ::core::fmt::Display + Clone,
     Theme: combo_box::Catalog + 'a,
     Renderer: core::text::Renderer,
 {
@@ -1759,8 +1760,8 @@ pub fn space() -> Space {
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::progress_bar;
 ///
@@ -1796,7 +1797,7 @@ where
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::image;
 ///
 /// enum Message {
@@ -1811,38 +1812,6 @@ where
 #[cfg(feature = "image")]
 pub fn image<Handle>(handle: impl Into<Handle>) -> crate::Image<Handle> {
     crate::Image::new(handle.into())
-}
-
-/// Creates a new [`Svg`] widget from the given [`Handle`].
-///
-/// Svg widgets display vector graphics in your application.
-///
-/// [`Svg`]: crate::Svg
-/// [`Handle`]: crate::svg::Handle
-///
-/// # Example
-/// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } }
-/// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
-/// use iced::widget::svg;
-///
-/// enum Message {
-///     // ...
-/// }
-///
-/// fn view(state: &State) -> Element<'_, Message> {
-///     svg("tiger.svg").into()
-/// }
-/// ```
-#[cfg(feature = "svg")]
-pub fn svg<'a, Theme>(
-    handle: impl Into<core::svg::Handle>,
-) -> crate::Svg<'a, Theme>
-where
-    Theme: crate::svg::Catalog,
-{
-    crate::Svg::new(handle)
 }
 
 /// Creates an [`Element`] that displays the iced logo with the given `text_size`.
@@ -1893,119 +1862,6 @@ where
     .into()
 }
 
-/// Creates a new [`Canvas`].
-///
-/// Canvases can be leveraged to draw interactive 2D graphics.
-///
-/// [`Canvas`]: crate::Canvas
-///
-/// # Example: Drawing a Simple Circle
-/// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
-/// #
-/// use iced::mouse;
-/// use iced::widget::canvas;
-/// use iced::{Color, Rectangle, Renderer, Theme};
-///
-/// // First, we define the data we need for drawing
-/// #[derive(Debug)]
-/// struct Circle {
-///     radius: f32,
-/// }
-///
-/// // Then, we implement the `Program` trait
-/// impl<Message> canvas::Program<Message> for Circle {
-///     // No internal state
-///     type State = ();
-///
-///     fn draw(
-///         &self,
-///         _state: &(),
-///         renderer: &Renderer,
-///         _theme: &Theme,
-///         bounds: Rectangle,
-///         _cursor: mouse::Cursor
-///     ) -> Vec<canvas::Geometry> {
-///         // We prepare a new `Frame`
-///         let mut frame = canvas::Frame::new(renderer, bounds.size());
-///
-///         // We create a `Path` representing a simple circle
-///         let circle = canvas::Path::circle(frame.center(), self.radius);
-///
-///         // And fill it with some color
-///         frame.fill(&circle, Color::BLACK);
-///
-///         // Then, we produce the geometry
-///         vec![frame.into_geometry()]
-///     }
-/// }
-///
-/// // Finally, we simply use our `Circle` to create the `Canvas`!
-/// fn view<'a, Message: 'a>(_state: &'a State) -> Element<'a, Message> {
-///     canvas(Circle { radius: 50.0 }).into()
-/// }
-/// ```
-#[cfg(feature = "canvas")]
-pub fn canvas<P, Message, Theme, Renderer>(
-    program: P,
-) -> crate::Canvas<P, Message, Theme, Renderer>
-where
-    Renderer: crate::graphics::geometry::Renderer,
-    P: crate::canvas::Program<Message, Theme, Renderer>,
-{
-    crate::Canvas::new(program)
-}
-
-/// Creates a new [`QRCode`] widget from the given [`Data`].
-///
-/// QR codes display information in a type of two-dimensional matrix barcode.
-///
-/// [`QRCode`]: crate::QRCode
-/// [`Data`]: crate::qr_code::Data
-///
-/// # Example
-/// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
-/// #
-/// use iced::widget::qr_code;
-///
-/// struct State {
-///    data: qr_code::Data,
-/// }
-///
-/// #[derive(Debug, Clone)]
-/// enum Message {
-///     // ...
-/// }
-///
-/// fn view(state: &State) -> Element<'_, Message> {
-///     qr_code(&state.data).into()
-/// }
-/// ```
-#[cfg(feature = "qr_code")]
-pub fn qr_code<'a, Theme>(
-    data: &'a crate::qr_code::Data,
-) -> crate::QRCode<'a, Theme>
-where
-    Theme: crate::qr_code::Catalog + 'a,
-{
-    crate::QRCode::new(data)
-}
-
-/// Creates a new [`Shader`].
-///
-/// [`Shader`]: crate::Shader
-#[cfg(feature = "wgpu")]
-pub fn shader<Message, P>(program: P) -> crate::Shader<Message, P>
-where
-    P: crate::shader::Program<Message>,
-{
-    crate::Shader::new(program)
-}
-
 /// Creates a new [`MouseArea`].
 pub fn mouse_area<'a, Message, Theme, Renderer>(
     widget: impl Into<Element<'a, Message, Theme, Renderer>>,
@@ -2034,8 +1890,8 @@ where
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::{pane_grid, text};
 ///

@@ -4,7 +4,7 @@
 //! ```no_run
 //! # mod iced { pub mod widget { pub use iced_widget::*; } }
 //! # pub type State = ();
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! use iced::widget::button;
 //!
 //! #[derive(Clone)]
@@ -16,6 +16,10 @@
 //!     button("Press me!").on_press(Message::ButtonPressed).into()
 //! }
 //! ```
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::core::border::{self, Border};
 use crate::core::layout;
 use crate::core::mouse;
@@ -37,7 +41,7 @@ use crate::core::{
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::button;
 ///
 /// #[derive(Clone)]
@@ -56,7 +60,7 @@ use crate::core::{
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::button;
 ///
 /// #[derive(Clone)]
@@ -68,7 +72,7 @@ use crate::core::{
 ///     button("I am disabled!").into()
 /// }
 /// ```
-pub struct Button<'a, Message, Theme = crate::Theme, Renderer = crate::Renderer>
+pub struct Button<'a, Message, Theme, Renderer>
 where
     Renderer: crate::core::Renderer,
     Theme: Catalog,
@@ -223,7 +227,7 @@ where
     }
 
     fn diff(&self, tree: &mut Tree) {
-        tree.diff_children(std::slice::from_ref(&self.content));
+        tree.diff_children(::core::slice::from_ref(&self.content));
     }
 
     fn size(&self) -> Size<Length> {

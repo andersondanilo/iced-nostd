@@ -18,8 +18,8 @@
 //!
 //! # Example
 //! ```no_run
-//! # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! #
 //! use iced::widget::{pane_grid, text};
 //!
@@ -53,6 +53,12 @@
 //! drag and drop, and hotkey support.
 //!
 //! [`pane_grid` example]: https://github.com/iced-rs/iced/tree/0.14/examples/pane_grid
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 mod axis;
 mod configuration;
 mod content;
@@ -116,8 +122,8 @@ const THICKNESS_RATIO: f32 = 25.0;
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::{pane_grid, text};
 ///
@@ -150,8 +156,8 @@ const THICKNESS_RATIO: f32 = 25.0;
 pub struct PaneGrid<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Theme: Catalog,
     Renderer: core::Renderer,

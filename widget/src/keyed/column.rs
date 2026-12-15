@@ -1,4 +1,6 @@
 //! Keyed columns distribute content vertically while keeping continuity.
+use alloc::vec::Vec;
+
 use crate::core::layout;
 use crate::core::mouse;
 use crate::core::overlay;
@@ -16,7 +18,7 @@ use crate::core::{
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{keyed_column, text};
 ///
 /// enum Message {
@@ -33,8 +35,8 @@ pub struct Column<
     'a,
     Key,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Key: Copy + PartialEq,
 {
@@ -184,7 +186,7 @@ where
     }
 }
 
-impl<Key, Message, Renderer> Default for Column<'_, Key, Message, Renderer>
+impl<Key, Message, Theme, Renderer> Default for Column<'_, Key, Message, Theme, Renderer>
 where
     Key: Copy + PartialEq,
     Renderer: crate::core::Renderer,

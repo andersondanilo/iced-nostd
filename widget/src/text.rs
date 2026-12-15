@@ -9,9 +9,9 @@ pub use rich::Rich;
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::text;
 /// use iced::color;
 ///
@@ -26,5 +26,5 @@ pub use rich::Rich;
 ///         .into()
 /// }
 /// ```
-pub type Text<'a, Theme = crate::Theme, Renderer = crate::Renderer> =
+pub type Text<'a, Theme, Renderer> =
     crate::core::widget::Text<'a, Theme, Renderer>;

@@ -1,7 +1,10 @@
+use alloc::boxed::Box;
+use alloc::vec;
+
 use crate::core::{Rectangle, Size};
 use crate::pane_grid::{Axis, Pane, Split};
 
-use std::collections::BTreeMap;
+use ::alloc::collections::BTreeMap;
 
 /// A layout node of a [`PaneGrid`].
 ///
@@ -61,7 +64,7 @@ impl Node {
     pub fn splits(&self) -> impl Iterator<Item = &Split> {
         let mut unvisited_nodes = vec![self];
 
-        std::iter::from_fn(move || {
+        ::core::iter::from_fn(move || {
             while let Some(node) = unvisited_nodes.pop() {
                 if let Node::Split { id, a, b, .. } = node {
                     unvisited_nodes.push(a);
@@ -357,8 +360,8 @@ impl Node {
     }
 }
 
-impl std::hash::Hash for Node {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+impl ::core::hash::Hash for Node {
+    fn hash<H: ::core::hash::Hasher>(&self, state: &mut H) {
         match self {
             Node::Split {
                 id,

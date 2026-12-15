@@ -1,4 +1,7 @@
 //! Zoom and pan on an image.
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
 use crate::core::border;
 use crate::core::image::{self, FilterMethod};
 use crate::core::layout;

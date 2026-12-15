@@ -1,3 +1,5 @@
+use alloc::boxed::Box;
+
 use crate::pane_grid::Axis;
 
 /// The arrangement of a [`PaneGrid`].

@@ -2,13 +2,13 @@
 //!
 //! # Example
 //! ```no_run
-//! # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! #
 //! use iced::widget::text_editor;
 //!
 //! struct State {
-//!    content: text_editor::Content,
+//!    content: text_editor::Content<()>,
 //! }
 //!
 //! #[derive(Debug, Clone)]
@@ -31,6 +31,14 @@
 //!     }
 //! }
 //! ```
+use alloc::borrow::ToOwned;
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec::Vec;
+
 use crate::core::alignment;
 use crate::core::clipboard::{self, Clipboard};
 use crate::core::input_method;
@@ -52,12 +60,12 @@ use crate::core::{
     Pixels, Point, Rectangle, Shell, Size, SmolStr, Theme, Vector,
 };
 
-use std::borrow::Cow;
-use std::cell::RefCell;
-use std::fmt;
-use std::ops;
-use std::ops::DerefMut;
-use std::sync::Arc;
+use ::alloc::borrow::Cow;
+use ::core::cell::RefCell;
+use ::core::fmt;
+use ::core::ops;
+use ::core::ops::DerefMut;
+use ::alloc::rc::Rc;
 
 pub use text::editor::{
     Action, Cursor, Edit, Line, LineEnding, Motion, Position, Selection,
@@ -67,13 +75,13 @@ pub use text::editor::{
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::text_editor;
 ///
 /// struct State {
-///    content: text_editor::Content,
+///    content: text_editor::Content<()>,
 /// }
 ///
 /// #[derive(Debug, Clone)]
@@ -100,8 +108,8 @@ pub struct TextEditor<
     'a,
     Highlighter,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Highlighter: text::Highlighter,
     Theme: Catalog,
@@ -256,25 +264,6 @@ where
         self
     }
 
-    /// Highlights the [`TextEditor`] using the given syntax and theme.
-    #[cfg(feature = "highlighter")]
-    pub fn highlight(
-        self,
-        syntax: &str,
-        theme: iced_highlighter::Theme,
-    ) -> TextEditor<'a, iced_highlighter::Highlighter, Message, Theme, Renderer>
-    where
-        Renderer: text::Renderer<Font = crate::core::Font>,
-    {
-        self.highlight_with::<iced_highlighter::Highlighter>(
-            iced_highlighter::Settings {
-                theme,
-                token: syntax.to_owned(),
-            },
-            |highlight, _theme| highlight.to_format(),
-        )
-    }
-
     /// Highlights the [`TextEditor`] with the given [`Highlighter`] and
     /// a strategy to turn its highlights into some text format.
     pub fn highlight_with<H: text::Highlighter>(
@@ -381,7 +370,7 @@ where
 }
 
 /// The content of a [`TextEditor`].
-pub struct Content<R = crate::Renderer>(RefCell<Internal<R>>)
+pub struct Content<R>(RefCell<Internal<R>>)
 where
     R: text::Renderer;
 
@@ -623,7 +612,7 @@ where
         tree: &mut widget::Tree,
         renderer: &Renderer,
         limits: &layout::Limits,
-    ) -> iced_renderer::core::layout::Node {
+    ) -> layout::Node {
         let mut internal = self.content.0.borrow_mut();
         let state = tree.state.downcast_mut::<State<Highlighter>>();
 
@@ -794,7 +783,7 @@ where
                     }
                     Ime::Commit(text) => {
                         shell.publish(on_edit(Action::Edit(Edit::Paste(
-                            Arc::new(text),
+                            Rc::new(text),
                         ))));
                     }
                 },
@@ -842,7 +831,7 @@ where
                                     clipboard.read(clipboard::Kind::Standard)
                                 {
                                     publish(Action::Edit(Edit::Paste(
-                                        Arc::new(contents),
+                                        Rc::new(contents),
                                     )));
                                 }
                             }

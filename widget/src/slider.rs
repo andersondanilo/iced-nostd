@@ -2,8 +2,8 @@
 //!
 //! # Example
 //! ```no_run
-//! # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! #
 //! use iced::widget::slider;
 //!
@@ -28,6 +28,11 @@
 //!     }
 //! }
 //! ```
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::boxed::Box;
+
 use crate::core::border::{self, Border};
 use crate::core::keyboard;
 use crate::core::keyboard::key::{self, Key};
@@ -42,7 +47,7 @@ use crate::core::{
     Point, Rectangle, Shell, Size, Theme, Widget,
 };
 
-use std::ops::RangeInclusive;
+use ::core::ops::RangeInclusive;
 
 /// An horizontal bar and a handle that selects a single value from a range of
 /// values.
@@ -54,8 +59,8 @@ use std::ops::RangeInclusive;
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::slider;
 ///
@@ -80,7 +85,7 @@ use std::ops::RangeInclusive;
 ///     }
 /// }
 /// ```
-pub struct Slider<'a, T, Message, Theme = crate::Theme>
+pub struct Slider<'a, T, Message, Theme>
 where
     Theme: Catalog,
 {

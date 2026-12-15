@@ -1,3 +1,6 @@
+use alloc::boxed::Box;
+use alloc::vec;
+
 use crate::core::layout::{self, Layout};
 use crate::core::mouse;
 use crate::core::overlay;
@@ -17,8 +20,8 @@ use crate::space;
 pub struct Responsive<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > {
     view: Box<dyn Fn(Size) -> Element<'a, Message, Theme, Renderer> + 'a>,
     width: Length,
@@ -86,7 +89,7 @@ where
         let size = limits.max();
 
         self.content = (self.view)(size);
-        tree.diff_children(std::slice::from_ref(&self.content));
+        tree.diff_children(::core::slice::from_ref(&self.content));
 
         let node = self.content.as_widget_mut().layout(
             &mut tree.children[0],

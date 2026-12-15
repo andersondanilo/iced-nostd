@@ -2,8 +2,8 @@
 //!
 //! # Example
 //! ```no_run
-//! # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! #
 //! use iced::widget::progress_bar;
 //!
@@ -19,6 +19,8 @@
 //!     progress_bar(0.0..=100.0, state.progress).into()
 //! }
 //! ```
+use alloc::boxed::Box;
+
 use crate::core::border::{self, Border};
 use crate::core::layout;
 use crate::core::mouse;
@@ -29,14 +31,14 @@ use crate::core::{
     Widget,
 };
 
-use std::ops::RangeInclusive;
+use ::core::ops::RangeInclusive;
 
 /// A bar that displays progress.
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::progress_bar;
 ///
@@ -52,7 +54,7 @@ use std::ops::RangeInclusive;
 ///     progress_bar(0.0..=100.0, state.progress).into()
 /// }
 /// ```
-pub struct ProgressBar<'a, Theme = crate::Theme>
+pub struct ProgressBar<'a, Theme>
 where
     Theme: Catalog,
 {

@@ -1,4 +1,6 @@
 //! Distribute content vertically.
+use alloc::vec::Vec;
+
 use crate::core::alignment::{self, Alignment};
 use crate::core::layout;
 use crate::core::mouse;
@@ -16,7 +18,7 @@ use crate::core::{
 /// ```no_run
 /// # mod iced { pub mod widget { pub use iced_widget::*; } }
 /// # pub type State = ();
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::{button, column};
 ///
 /// #[derive(Debug, Clone)]
@@ -32,7 +34,7 @@ use crate::core::{
 ///     ].into()
 /// }
 /// ```
-pub struct Column<'a, Message, Theme = crate::Theme, Renderer = crate::Renderer>
+pub struct Column<'a, Message, Theme, Renderer>
 {
     spacing: f32,
     padding: Padding,
@@ -173,7 +175,7 @@ where
     }
 }
 
-impl<Message, Renderer> Default for Column<'_, Message, Renderer>
+impl<Message, Theme, Renderer> Default for Column<'_, Message, Theme, Renderer>
 where
     Renderer: crate::core::Renderer,
 {
@@ -375,8 +377,8 @@ where
 pub struct Wrapping<
     'a,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > {
     column: Column<'a, Message, Theme, Renderer>,
     horizontal_spacing: Option<f32>,
@@ -443,7 +445,7 @@ where
             Alignment::End => 1.0,
         };
 
-        let align_x = |column_start: std::ops::Range<usize>,
+        let align_x = |column_start: ::core::ops::Range<usize>,
                        column_width: f32,
                        children: &mut Vec<layout::Node>| {
             if align_factor != 0.0 {

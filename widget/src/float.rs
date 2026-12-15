@@ -1,4 +1,7 @@
 //! Make elements float!
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 use crate::core;
 use crate::core::border;
 use crate::core::layout;
@@ -13,7 +16,7 @@ use crate::core::{
 };
 
 /// A widget that can make its contents float over other widgets.
-pub struct Float<'a, Message, Theme = crate::Theme, Renderer = crate::Renderer>
+pub struct Float<'a, Message, Theme, Renderer>
 where
     Theme: Catalog,
 {

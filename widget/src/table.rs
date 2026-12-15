@@ -1,4 +1,8 @@
 //! Display tables.
+use alloc::boxed::Box;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::core;
 use crate::core::alignment;
 use crate::core::layout;
@@ -49,7 +53,7 @@ where
 }
 
 /// A grid-like visual representation of data distributed in columns and rows.
-pub struct Table<'a, Message, Theme = crate::Theme, Renderer = crate::Renderer>
+pub struct Table<'a, Message, Theme, Renderer>
 where
     Theme: Catalog,
 {
@@ -633,8 +637,8 @@ pub struct Column<
     'b,
     T,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > {
     header: Element<'a, Message, Theme, Renderer>,
     view: Box<dyn Fn(T) -> Element<'a, Message, Theme, Renderer> + 'b>,

@@ -2,8 +2,8 @@
 //!
 //! # Example
 //! ```no_run
-//! # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! #
 //! use iced::widget::slider;
 //!
@@ -28,7 +28,12 @@
 //!     }
 //! }
 //! ```
-use std::ops::RangeInclusive;
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
+use alloc::boxed::Box;
+
+use ::core::ops::RangeInclusive;
 
 pub use crate::slider::{
     Catalog, Handle, HandleShape, Status, Style, StyleFn, default,
@@ -58,8 +63,8 @@ use crate::core::{
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::vertical_slider;
 ///
@@ -84,7 +89,7 @@ use crate::core::{
 ///     }
 /// }
 /// ```
-pub struct VerticalSlider<'a, T, Message, Theme = crate::Theme>
+pub struct VerticalSlider<'a, T, Message, Theme>
 where
     Theme: Catalog,
 {
@@ -103,7 +108,7 @@ where
 
 impl<'a, T, Message, Theme> VerticalSlider<'a, T, Message, Theme>
 where
-    T: Copy + From<u8> + std::cmp::PartialOrd,
+    T: Copy + From<u8> + ::core::cmp::PartialOrd,
     Message: Clone,
     Theme: Catalog,
 {

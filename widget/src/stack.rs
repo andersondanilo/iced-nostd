@@ -1,4 +1,6 @@
 //! Display content on top of other content.
+use alloc::vec::Vec;
+
 use crate::core::layout;
 use crate::core::mouse;
 use crate::core::overlay;
@@ -20,7 +22,7 @@ use crate::core::{
 ///
 /// Keep in mind that too much layering will normally produce bad UX as well as
 /// introduce certain rendering overhead. Use this widget sparingly!
-pub struct Stack<'a, Message, Theme = crate::Theme, Renderer = crate::Renderer>
+pub struct Stack<'a, Message, Theme, Renderer>
 {
     width: Length,
     height: Length,
@@ -132,7 +134,7 @@ where
     }
 }
 
-impl<Message, Renderer> Default for Stack<'_, Message, Renderer>
+impl<Message, Theme, Renderer> Default for Stack<'_, Message, Theme, Renderer>
 where
     Renderer: crate::core::Renderer,
 {
@@ -196,7 +198,7 @@ where
             .map(|(layer, tree)| {
                 layer.as_widget_mut().layout(tree, renderer, &limits)
             })
-            .chain(std::iter::once(base))
+            .chain(::core::iter::once(base))
             .chain(above[1..].iter_mut().zip(&mut tree_above[1..]).map(
                 |(layer, tree)| {
                     layer.as_widget_mut().layout(tree, renderer, &limits)

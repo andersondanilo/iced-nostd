@@ -1,3 +1,6 @@
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+
 use crate::container;
 use crate::core::layout;
 use crate::core::mouse;
@@ -15,7 +18,7 @@ use crate::core::{
 ///
 /// This widget can be useful to leverage multiple `Theme`
 /// types in an application.
-pub struct Themer<'a, Message, Theme, Renderer = crate::Renderer>
+pub struct Themer<'a, Message, Theme, Renderer>
 where
     Renderer: crate::core::Renderer,
 {

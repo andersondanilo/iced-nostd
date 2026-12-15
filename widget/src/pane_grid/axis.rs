@@ -1,3 +1,6 @@
+#[allow(unused_imports)] // `std` provides these methods when linked
+use num_traits::Float as _;
+
 use crate::core::Rectangle;
 
 /// A fixed reference line for the measurement of coordinates.

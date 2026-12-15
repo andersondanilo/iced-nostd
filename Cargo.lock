@@ -39,6 +39,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "iced_widget"
+version = "0.14.0-nostd.0"
+dependencies = [
+ "iced_core",
+ "log",
+ "num-traits",
+ "rustc-hash",
+ "thiserror",
+ "unicode-segmentation",
+]
+
+[[package]]
 name = "libm"
 version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"

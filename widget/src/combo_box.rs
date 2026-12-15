@@ -2,8 +2,8 @@
 //!
 //! # Example
 //! ```no_run
-//! # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+//! # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+//! # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 //! #
 //! use iced::widget::combo_box;
 //!
@@ -43,8 +43,8 @@
 //!     }
 //! }
 //!
-//! impl std::fmt::Display for Fruit {
-//!     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+//! impl ::core::fmt::Display for Fruit {
+//!     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
 //!         f.write_str(match self {
 //!             Self::Apple => "Apple",
 //!             Self::Orange => "Orange",
@@ -54,6 +54,13 @@
 //!     }
 //! }
 //! ```
+use alloc::string::ToString;
+
+use alloc::boxed::Box;
+use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
+
 use crate::core::keyboard;
 use crate::core::keyboard::key;
 use crate::core::layout::{self, Layout};
@@ -71,15 +78,15 @@ use crate::overlay::menu;
 use crate::text::LineHeight;
 use crate::text_input::{self, TextInput};
 
-use std::cell::RefCell;
-use std::fmt::Display;
+use ::core::cell::RefCell;
+use ::core::fmt::Display;
 
 /// A widget for searching and selecting a single value from a list of options.
 ///
 /// # Example
 /// ```no_run
-/// # mod iced { pub mod widget { pub use iced_widget::*; } pub use iced_widget::Renderer; pub use iced_widget::core::*; }
-/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, iced_widget::Renderer>;
+/// # mod iced { pub mod widget { pub use iced_widget::*; } pub type Renderer = (); pub use iced_widget::core::*; }
+/// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// #
 /// use iced::widget::combo_box;
 ///
@@ -119,8 +126,8 @@ use std::fmt::Display;
 ///     }
 /// }
 ///
-/// impl std::fmt::Display for Fruit {
-///     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+/// impl ::core::fmt::Display for Fruit {
+///     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
 ///         f.write_str(match self {
 ///             Self::Apple => "Apple",
 ///             Self::Orange => "Orange",
@@ -134,8 +141,8 @@ pub struct ComboBox<
     'a,
     T,
     Message,
-    Theme = crate::Theme,
-    Renderer = crate::Renderer,
+    Theme,
+    Renderer,
 > where
     Theme: Catalog,
     Renderer: text::Renderer,
@@ -158,7 +165,7 @@ pub struct ComboBox<
 
 impl<'a, T, Message, Theme, Renderer> ComboBox<'a, T, Message, Theme, Renderer>
 where
-    T: std::fmt::Display + Clone,
+    T: ::core::fmt::Display + Clone,
     Theme: Catalog,
     Renderer: text::Renderer,
 {

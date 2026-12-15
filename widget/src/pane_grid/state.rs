@@ -1,13 +1,15 @@
 //! The state of a [`PaneGrid`].
 //!
 //! [`PaneGrid`]: super::PaneGrid
+use alloc::boxed::Box;
+
 use crate::core::{Point, Size};
 use crate::pane_grid::{
     Axis, Configuration, Direction, Edge, Node, Pane, Region, Split, Target,
 };
 
-use std::borrow::Cow;
-use std::collections::BTreeMap;
+use ::alloc::borrow::Cow;
+use ::alloc::collections::BTreeMap;
 
 /// The state of a [`PaneGrid`].
 ///
