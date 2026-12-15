@@ -1,0 +1,36 @@
+name: CI
+on: [push, pull_request]
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --all -- --check
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --workspace --features iced_widget/image,iced_widget/advanced
+      - run: cargo test --workspace --features iced_core/std
+
+  embedded:
+    name: no_std (riscv32imc / ESP32-C2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check crates
+        run: |
+          for package in iced_core iced_widget iced_runtime; do
+            cargo check -p $package --target riscv32imc-unknown-none-elf
+          done
+          cargo check -p iced_widget --target riscv32imc-unknown-none-elf --features image,advanced,crisp
+      - name: Link bare-metal binary
+        run: |
+          cargo build -p smoke --release --target riscv32imc-unknown-none-elf
+          size -A target/riscv32imc-unknown-none-elf/release/smoke

@@ -16,13 +16,8 @@ use crate::core::{
 };
 
 /// A bunch of [`Rich`] text.
-pub struct Rich<
-    'a,
-    Link,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Rich<'a, Link, Message, Theme, Renderer>
+where
     Link: Clone + 'static,
     Theme: Catalog,
     Renderer: core::text::Renderer,

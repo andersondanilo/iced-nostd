@@ -476,9 +476,10 @@ where
         match self.repetitions {
             Repetitions::Forever => true,
             Repetitions::Finite(repetitions) => {
-                let total = self.cycle(transition).mul_f32(
-                    (repetitions as f32 + 1.0).max(1.0),
-                ) + self.delay;
+                let total = self
+                    .cycle(transition)
+                    .mul_f32((repetitions as f32 + 1.0).max(1.0))
+                    + self.delay;
 
                 at.saturating_duration_since(transition.start) < total
             }
@@ -610,7 +611,8 @@ mod tests {
         assert!(animation.is_animating(t0));
         assert_eq!(animation.interpolate(0.0, 10.0, t0), 0.0);
 
-        let half = animation.interpolate(0.0, 10.0, t0 + Duration::from_millis(50));
+        let half =
+            animation.interpolate(0.0, 10.0, t0 + Duration::from_millis(50));
         assert!((half - 5.0).abs() < 1e-3);
 
         let end = t0 + Duration::from_millis(100);
@@ -639,9 +641,8 @@ mod tests {
     #[test]
     fn interpolate_with_numbers() {
         let t0 = Instant::from_millis(0);
-        let animation = Animation::new(0.0f32)
-            .easing(Easing::Linear)
-            .go(10.0, t0);
+        let animation =
+            Animation::new(0.0f32).easing(Easing::Linear).go(10.0, t0);
 
         let value = animation
             .interpolate_with(|x| x * 2.0, t0 + Duration::from_millis(50));

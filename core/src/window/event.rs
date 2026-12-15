@@ -1,7 +1,6 @@
 use crate::time::Instant;
 use crate::{Point, Size};
 
-
 /// A window-related event.
 #[derive(PartialEq, Clone, Debug)]
 pub enum Event {

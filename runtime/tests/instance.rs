@@ -50,16 +50,15 @@ fn tap(instance: &mut Instance<Counter>, position: Point) {
         id,
         position,
     }));
-    instance.queue_event(Event::Touch(touch::Event::FingerLifted {
-        id,
-        position,
-    }));
+    instance
+        .queue_event(Event::Touch(touch::Event::FingerLifted { id, position }));
 }
 
 #[test]
 fn touch_presses_button() {
     let mut renderer = ();
-    let mut instance = Instance::new(Counter::default(), Size::new(240.0, 320.0));
+    let mut instance =
+        Instance::new(Counter::default(), Size::new(240.0, 320.0));
 
     assert!(instance.is_redraw_needed(Instant::ZERO));
     instance.redraw(Instant::ZERO, &mut renderer, &mut clipboard::Null);
@@ -87,7 +86,8 @@ fn touch_presses_button() {
 #[test]
 fn mouse_clicks_button() {
     let mut renderer = ();
-    let mut instance = Instance::new(Counter::default(), Size::new(240.0, 320.0));
+    let mut instance =
+        Instance::new(Counter::default(), Size::new(240.0, 320.0));
 
     instance.queue_event(Event::Mouse(mouse::Event::CursorMoved {
         position: Point::new(2.0, 2.0),

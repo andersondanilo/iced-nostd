@@ -16,12 +16,8 @@ use crate::pane_grid::controls::Controls;
 /// The title bar of a [`Pane`].
 ///
 /// [`Pane`]: super::Pane
-pub struct TitleBar<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct TitleBar<'a, Message, Theme, Renderer>
+where
     Theme: container::Catalog,
     Renderer: core::Renderer,
 {

@@ -54,12 +54,11 @@ pub mod widget;
 pub mod window;
 
 mod angle;
-mod bytes;
-mod counter;
-mod smol_str;
 mod background;
+mod bytes;
 mod color;
 mod content_fit;
+mod counter;
 mod element;
 mod length;
 mod pixels;
@@ -70,6 +69,7 @@ mod settings;
 mod shadow;
 mod shell;
 mod size;
+mod smol_str;
 mod transformation;
 mod vector;
 
@@ -107,8 +107,8 @@ pub use vector::Vector;
 pub use widget::Widget;
 
 pub use bytes::Bytes;
-pub use smol_str::SmolStr;
 pub use core::convert::Infallible as Never;
+pub use smol_str::SmolStr;
 
 /// A function that can _never_ be called.
 ///

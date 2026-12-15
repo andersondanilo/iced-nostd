@@ -59,12 +59,8 @@ use crate::core::{
 ///         .into()
 /// }
 /// ```
-pub struct Container<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Container<'a, Message, Theme, Renderer>
+where
     Theme: Catalog,
     Renderer: core::Renderer,
 {

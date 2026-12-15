@@ -173,7 +173,7 @@ macro_rules! grid {
 #[macro_export]
 macro_rules! text {
     ($($arg:tt)*) => {
-        $crate::Text::new(format!($($arg)*))
+        $crate::Text::new($crate::__private::format!($($arg)*))
     };
 }
 
@@ -1800,12 +1800,16 @@ where
 /// # pub type Element<'a, Message> = iced_widget::core::Element<'a, Message, iced_widget::Theme, ()>;
 /// use iced::widget::image;
 ///
+/// // Encoded image stored in flash, e.g. `include_bytes!("ferris.qoi")`.
+/// // Whether a format is supported depends on the renderer.
+/// static FERRIS: &[u8] = &[];
+///
 /// enum Message {
 ///     // ...
 /// }
 ///
 /// fn view(state: &State) -> Element<'_, Message> {
-///     image("ferris.png").into()
+///     image(image::Handle::from_bytes(FERRIS)).into()
 /// }
 /// ```
 /// <img src="https://github.com/iced-rs/iced/blob/9712b319bb7a32848001b96bd84977430f14b623/examples/resources/ferris.png?raw=true" width="300">

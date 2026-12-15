@@ -7451,4 +7451,3 @@ pub(super) const FERRA: Extended = Extended {
     },
     is_dark: true,
 };
-

@@ -34,8 +34,7 @@ use crate::core::{
 ///     ].into()
 /// }
 /// ```
-pub struct Column<'a, Message, Theme, Renderer>
-{
+pub struct Column<'a, Message, Theme, Renderer> {
     spacing: f32,
     padding: Padding,
     width: Length,
@@ -374,12 +373,7 @@ where
 ///
 /// The original alignment of the [`Column`] is preserved per column wrapped.
 #[allow(missing_debug_implementations)]
-pub struct Wrapping<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> {
+pub struct Wrapping<'a, Message, Theme, Renderer> {
     column: Column<'a, Message, Theme, Renderer>,
     horizontal_spacing: Option<f32>,
     align_y: alignment::Vertical,

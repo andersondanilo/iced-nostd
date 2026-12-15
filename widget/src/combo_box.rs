@@ -137,13 +137,8 @@ use ::core::fmt::Display;
 ///     }
 /// }
 /// ```
-pub struct ComboBox<
-    'a,
-    T,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct ComboBox<'a, T, Message, Theme, Renderer>
+where
     Theme: Catalog,
     Renderer: text::Renderer,
 {

@@ -31,13 +31,8 @@ use crate::core::{
 ///     })).into()
 /// }
 /// ```
-pub struct Column<
-    'a,
-    Key,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Column<'a, Key, Message, Theme, Renderer>
+where
     Key: Copy + PartialEq,
 {
     spacing: f32,
@@ -186,7 +181,8 @@ where
     }
 }
 
-impl<Key, Message, Theme, Renderer> Default for Column<'_, Key, Message, Theme, Renderer>
+impl<Key, Message, Theme, Renderer> Default
+    for Column<'_, Key, Message, Theme, Renderer>
 where
     Key: Copy + PartialEq,
     Renderer: crate::core::Renderer,

@@ -103,12 +103,8 @@ use crate::core::{
 ///     }
 /// }
 /// ```
-pub struct TextInput<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct TextInput<'a, Message, Theme, Renderer>
+where
     Theme: Catalog,
     Renderer: text::Renderer,
 {

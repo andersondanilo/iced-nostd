@@ -362,12 +362,7 @@ where
 /// obtain a [`Row`] that wraps its contents.
 ///
 /// The original alignment of the [`Row`] is preserved per row wrapped.
-pub struct Wrapping<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> {
+pub struct Wrapping<'a, Message, Theme, Renderer> {
     row: Row<'a, Message, Theme, Renderer>,
     vertical_spacing: Option<f32>,
     align_x: alignment::Horizontal,

@@ -65,12 +65,8 @@ use crate::core::{
 ///     ).into()
 /// }
 /// ```
-pub struct Tooltip<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Tooltip<'a, Message, Theme, Renderer>
+where
     Theme: container::Catalog,
     Renderer: text::Renderer,
 {

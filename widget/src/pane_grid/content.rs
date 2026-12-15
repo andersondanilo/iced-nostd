@@ -16,12 +16,8 @@ use crate::pane_grid::{Draggable, TitleBar};
 /// The content of a [`Pane`].
 ///
 /// [`Pane`]: super::Pane
-pub struct Content<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Content<'a, Message, Theme, Renderer>
+where
     Theme: container::Catalog,
     Renderer: core::Renderer,
 {

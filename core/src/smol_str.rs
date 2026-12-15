@@ -20,7 +20,10 @@ pub struct SmolStr(Repr);
 
 #[derive(Clone)]
 enum Repr {
-    Inline { len: u8, buffer: [u8; INLINE_CAPACITY] },
+    Inline {
+        len: u8,
+        buffer: [u8; INLINE_CAPACITY],
+    },
     Static(&'static str),
     Heap(Rc<str>),
 }

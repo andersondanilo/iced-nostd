@@ -28,6 +28,11 @@ extern crate std;
 
 pub use iced_core as core;
 
+#[doc(hidden)]
+pub mod __private {
+    pub use alloc::format;
+}
+
 pub use core::widget::Id;
 
 mod action;

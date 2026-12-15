@@ -1,4 +1,3 @@
-
 #[allow(unused_imports)] // `std` provides these methods when linked
 use num_traits::Float as _;
 

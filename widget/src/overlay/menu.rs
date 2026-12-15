@@ -23,14 +23,8 @@ use crate::core::{Element, Shell, Widget};
 use crate::scrollable::{self, Scrollable};
 
 /// A list of selectable options.
-pub struct Menu<
-    'a,
-    'b,
-    T,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Menu<'a, 'b, T, Message, Theme, Renderer>
+where
     Theme: Catalog,
     Renderer: text::Renderer,
     'b: 'a,

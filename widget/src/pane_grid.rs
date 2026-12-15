@@ -153,12 +153,8 @@ const THICKNESS_RATIO: f32 = 25.0;
 ///     .into()
 /// }
 /// ```
-pub struct PaneGrid<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct PaneGrid<'a, Message, Theme, Renderer>
+where
     Theme: Catalog,
     Renderer: core::Renderer,
 {

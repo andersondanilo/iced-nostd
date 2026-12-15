@@ -31,8 +31,7 @@ impl Renderer for () {
     fn allocate_image(
         &mut self,
         handle: &image::Handle,
-        callback: impl FnOnce(Result<image::Allocation, image::Error>)
-        + 'static,
+        callback: impl FnOnce(Result<image::Allocation, image::Error>) + 'static,
     ) {
         #[allow(unsafe_code)]
         callback(Ok(unsafe { image::allocate(handle, Size::new(100, 100)) }));

@@ -82,12 +82,8 @@ use crate::core::{
 ///     }
 /// }
 /// ```
-pub struct Toggler<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Toggler<'a, Message, Theme, Renderer>
+where
     Theme: Catalog,
     Renderer: text::Renderer,
 {

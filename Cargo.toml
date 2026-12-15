@@ -4,8 +4,10 @@ members = [
     "core",
     "runtime",
     "widget",
-    #"examples/smoke",
+    "examples/smoke",
 ]
+# `smoke` is a bare-metal binary: build it with `--target riscv32imc-unknown-none-elf`
+default-members = ["core", "runtime", "widget"]
 
 [workspace.package]
 version = "0.14.0-nostd.0"

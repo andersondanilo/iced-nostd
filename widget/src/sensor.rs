@@ -20,13 +20,7 @@ use crate::core::{
 /// A widget that can generate messages when its content pops in and out of view.
 ///
 /// It can even notify you with anticipation at a given distance!
-pub struct Sensor<
-    'a,
-    Key,
-    Message,
-    Theme,
-    Renderer,
-> {
+pub struct Sensor<'a, Key, Message, Theme, Renderer> {
     content: Element<'a, Message, Theme, Renderer>,
     key: Key,
     on_show: Option<Box<dyn Fn(Size) -> Message + 'a>>,

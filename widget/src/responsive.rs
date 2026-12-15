@@ -17,12 +17,7 @@ use crate::space;
 ///
 /// A [`Responsive`] widget will always try to fill all the available space of
 /// its parent.
-pub struct Responsive<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> {
+pub struct Responsive<'a, Message, Theme, Renderer> {
     view: Box<dyn Fn(Size) -> Element<'a, Message, Theme, Renderer> + 'a>,
     width: Length,
     height: Length,

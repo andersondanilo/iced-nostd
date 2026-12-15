@@ -15,12 +15,7 @@ use crate::core::{
 };
 
 /// Emit messages on mouse events.
-pub struct MouseArea<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> {
+pub struct MouseArea<'a, Message, Theme, Renderer> {
     content: Element<'a, Message, Theme, Renderer>,
     on_press: Option<Message>,
     on_release: Option<Message>,

@@ -31,9 +31,7 @@ pub trait Program {
     fn update(&mut self, message: Self::Message);
 
     /// Returns the widgets to display.
-    fn view(
-        &self,
-    ) -> Element<'_, Self::Message, Self::Theme, Self::Renderer>;
+    fn view(&self) -> Element<'_, Self::Message, Self::Theme, Self::Renderer>;
 
     /// Returns the current [`Program::Theme`].
     fn theme(&self) -> Self::Theme;
@@ -186,8 +184,8 @@ impl<P: Program> Instance<P> {
                 renderer,
             );
 
-            let (state, _statuses) =
-                interface.update(events, *cursor, renderer, clipboard, messages);
+            let (state, _statuses) = interface
+                .update(events, *cursor, renderer, clipboard, messages);
 
             *cache = Some(interface.into_cache());
             events.clear();
@@ -203,7 +201,8 @@ impl<P: Program> Instance<P> {
                     ..
                 } => {
                     self.mouse_interaction = mouse_interaction;
-                    self.redraw_request = self.redraw_request.min(redraw_request);
+                    self.redraw_request =
+                        self.redraw_request.min(redraw_request);
                     self.needs_redraw |= has_layout_changed;
                 }
             }

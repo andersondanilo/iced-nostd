@@ -4,8 +4,8 @@ use alloc::vec::Vec;
 
 use crate::Widget;
 
-use core::any::{self, Any};
 use alloc::borrow::Borrow;
+use core::any::{self, Any};
 use core::fmt;
 
 /// A persistent state widget tree.

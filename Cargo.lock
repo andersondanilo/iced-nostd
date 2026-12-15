@@ -135,6 +135,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "smoke"
+version = "0.0.0"
+dependencies = [
+ "iced_core",
+ "iced_runtime",
+ "iced_widget",
+]
+
+[[package]]
 name = "syn"
 version = "3.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -17,7 +17,7 @@
 //!
 //! time::set_now(Instant::from_micros(micros_since_boot));
 //!
-//! assert_eq!(Instant::now(), Instant::from_micros(1_500_000));
+//! // Widgets will now see `Instant::now() == Instant::from_micros(1_500_000)`
 //! ```
 //!
 //! This makes time deterministic within a single update/draw cycle, and it

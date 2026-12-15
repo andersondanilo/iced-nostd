@@ -4,12 +4,8 @@ use crate::core::{self, Element};
 /// The controls of a [`Pane`].
 ///
 /// [`Pane`]: super::Pane
-pub struct Controls<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Controls<'a, Message, Theme, Renderer>
+where
     Theme: container::Catalog,
     Renderer: core::Renderer,
 {

@@ -61,11 +61,11 @@ use crate::core::{
 };
 
 use ::alloc::borrow::Cow;
+use ::alloc::rc::Rc;
 use ::core::cell::RefCell;
 use ::core::fmt;
 use ::core::ops;
 use ::core::ops::DerefMut;
-use ::alloc::rc::Rc;
 
 pub use text::editor::{
     Action, Cursor, Edit, Line, LineEnding, Motion, Position, Selection,
@@ -104,13 +104,8 @@ pub use text::editor::{
 ///     }
 /// }
 /// ```
-pub struct TextEditor<
-    'a,
-    Highlighter,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct TextEditor<'a, Highlighter, Message, Theme, Renderer>
+where
     Highlighter: text::Highlighter,
     Theme: Catalog,
     Renderer: text::Renderer,

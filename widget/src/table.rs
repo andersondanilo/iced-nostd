@@ -632,14 +632,7 @@ where
 }
 
 /// A vertical visualization of some data with a header.
-pub struct Column<
-    'a,
-    'b,
-    T,
-    Message,
-    Theme,
-    Renderer,
-> {
+pub struct Column<'a, 'b, T, Message, Theme, Renderer> {
     header: Element<'a, Message, Theme, Renderer>,
     view: Box<dyn Fn(T) -> Element<'a, Message, Theme, Renderer> + 'b>,
     width: Length,

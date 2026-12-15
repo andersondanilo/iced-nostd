@@ -8,8 +8,8 @@ pub use palette::Palette;
 use crate::Color;
 
 use alloc::borrow::Cow;
-use core::fmt;
 use alloc::rc::Rc;
+use core::fmt;
 
 /// A built-in theme.
 #[derive(Debug, Clone, PartialEq)]

@@ -105,6 +105,8 @@ impl Axis {
 mod tests {
     use super::*;
 
+    use alloc::vec;
+
     enum Case {
         Horizontal {
             overall_height: f32,

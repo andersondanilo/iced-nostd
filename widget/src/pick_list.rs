@@ -147,15 +147,8 @@ use ::core::f32;
 ///     }
 /// }
 /// ```
-pub struct PickList<
-    'a,
-    T,
-    L,
-    V,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct PickList<'a, T, L, V, Message, Theme, Renderer>
+where
     T: ToString + PartialEq + Clone,
     L: Borrow<[T]> + 'a,
     V: Borrow<T> + 'a,

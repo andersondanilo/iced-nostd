@@ -83,12 +83,8 @@ use crate::core::{
 /// }
 /// ```
 /// ![Checkbox drawn by `iced_wgpu`](https://github.com/iced-rs/iced/blob/7760618fb112074bc40b148944521f312152012a/docs/images/checkbox.png?raw=true)
-pub struct Checkbox<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Checkbox<'a, Message, Theme, Renderer>
+where
     Renderer: text::Renderer,
     Theme: Catalog,
 {

@@ -3,8 +3,7 @@ mod null;
 
 use crate::image;
 use crate::{
-    Background, Border, Color, Rectangle, Shadow, Size,
-    Transformation, Vector,
+    Background, Border, Color, Rectangle, Shadow, Size, Transformation, Vector,
 };
 
 /// A component that can be used by widgets to draw themselves on a screen.
@@ -67,8 +66,7 @@ pub trait Renderer {
     fn allocate_image(
         &mut self,
         handle: &image::Handle,
-        callback: impl FnOnce(Result<image::Allocation, image::Error>)
-        + 'static,
+        callback: impl FnOnce(Result<image::Allocation, image::Error>) + 'static,
     );
 }
 

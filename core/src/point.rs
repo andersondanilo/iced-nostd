@@ -1,7 +1,7 @@
 use crate::Vector;
 
-use num_traits::{Float, Num};
 use core::fmt;
+use num_traits::{Float, Num};
 
 /// A 2D point.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

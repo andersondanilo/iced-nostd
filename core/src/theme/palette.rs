@@ -337,7 +337,8 @@ pub static EXTENDED_CATPPUCCIN_LATTE: Extended = generated::CATPPUCCIN_LATTE;
 pub static EXTENDED_CATPPUCCIN_FRAPPE: Extended = generated::CATPPUCCIN_FRAPPE;
 
 /// The built-in Catppuccin Macchiato variant of an [`Extended`] palette.
-pub static EXTENDED_CATPPUCCIN_MACCHIATO: Extended = generated::CATPPUCCIN_MACCHIATO;
+pub static EXTENDED_CATPPUCCIN_MACCHIATO: Extended =
+    generated::CATPPUCCIN_MACCHIATO;
 
 /// The built-in Catppuccin Mocha variant of an [`Extended`] palette.
 pub static EXTENDED_CATPPUCCIN_MOCHA: Extended = generated::CATPPUCCIN_MOCHA;
@@ -776,20 +777,72 @@ mod tests {
             ("DARK", Palette::DARK, &EXTENDED_DARK),
             ("DRACULA", Palette::DRACULA, &EXTENDED_DRACULA),
             ("NORD", Palette::NORD, &EXTENDED_NORD),
-            ("SOLARIZED_LIGHT", Palette::SOLARIZED_LIGHT, &EXTENDED_SOLARIZED_LIGHT),
-            ("SOLARIZED_DARK", Palette::SOLARIZED_DARK, &EXTENDED_SOLARIZED_DARK),
-            ("GRUVBOX_LIGHT", Palette::GRUVBOX_LIGHT, &EXTENDED_GRUVBOX_LIGHT),
-            ("GRUVBOX_DARK", Palette::GRUVBOX_DARK, &EXTENDED_GRUVBOX_DARK),
-            ("CATPPUCCIN_LATTE", Palette::CATPPUCCIN_LATTE, &EXTENDED_CATPPUCCIN_LATTE),
-            ("CATPPUCCIN_FRAPPE", Palette::CATPPUCCIN_FRAPPE, &EXTENDED_CATPPUCCIN_FRAPPE),
-            ("CATPPUCCIN_MACCHIATO", Palette::CATPPUCCIN_MACCHIATO, &EXTENDED_CATPPUCCIN_MACCHIATO),
-            ("CATPPUCCIN_MOCHA", Palette::CATPPUCCIN_MOCHA, &EXTENDED_CATPPUCCIN_MOCHA),
+            (
+                "SOLARIZED_LIGHT",
+                Palette::SOLARIZED_LIGHT,
+                &EXTENDED_SOLARIZED_LIGHT,
+            ),
+            (
+                "SOLARIZED_DARK",
+                Palette::SOLARIZED_DARK,
+                &EXTENDED_SOLARIZED_DARK,
+            ),
+            (
+                "GRUVBOX_LIGHT",
+                Palette::GRUVBOX_LIGHT,
+                &EXTENDED_GRUVBOX_LIGHT,
+            ),
+            (
+                "GRUVBOX_DARK",
+                Palette::GRUVBOX_DARK,
+                &EXTENDED_GRUVBOX_DARK,
+            ),
+            (
+                "CATPPUCCIN_LATTE",
+                Palette::CATPPUCCIN_LATTE,
+                &EXTENDED_CATPPUCCIN_LATTE,
+            ),
+            (
+                "CATPPUCCIN_FRAPPE",
+                Palette::CATPPUCCIN_FRAPPE,
+                &EXTENDED_CATPPUCCIN_FRAPPE,
+            ),
+            (
+                "CATPPUCCIN_MACCHIATO",
+                Palette::CATPPUCCIN_MACCHIATO,
+                &EXTENDED_CATPPUCCIN_MACCHIATO,
+            ),
+            (
+                "CATPPUCCIN_MOCHA",
+                Palette::CATPPUCCIN_MOCHA,
+                &EXTENDED_CATPPUCCIN_MOCHA,
+            ),
             ("TOKYO_NIGHT", Palette::TOKYO_NIGHT, &EXTENDED_TOKYO_NIGHT),
-            ("TOKYO_NIGHT_STORM", Palette::TOKYO_NIGHT_STORM, &EXTENDED_TOKYO_NIGHT_STORM),
-            ("TOKYO_NIGHT_LIGHT", Palette::TOKYO_NIGHT_LIGHT, &EXTENDED_TOKYO_NIGHT_LIGHT),
-            ("KANAGAWA_WAVE", Palette::KANAGAWA_WAVE, &EXTENDED_KANAGAWA_WAVE),
-            ("KANAGAWA_DRAGON", Palette::KANAGAWA_DRAGON, &EXTENDED_KANAGAWA_DRAGON),
-            ("KANAGAWA_LOTUS", Palette::KANAGAWA_LOTUS, &EXTENDED_KANAGAWA_LOTUS),
+            (
+                "TOKYO_NIGHT_STORM",
+                Palette::TOKYO_NIGHT_STORM,
+                &EXTENDED_TOKYO_NIGHT_STORM,
+            ),
+            (
+                "TOKYO_NIGHT_LIGHT",
+                Palette::TOKYO_NIGHT_LIGHT,
+                &EXTENDED_TOKYO_NIGHT_LIGHT,
+            ),
+            (
+                "KANAGAWA_WAVE",
+                Palette::KANAGAWA_WAVE,
+                &EXTENDED_KANAGAWA_WAVE,
+            ),
+            (
+                "KANAGAWA_DRAGON",
+                Palette::KANAGAWA_DRAGON,
+                &EXTENDED_KANAGAWA_DRAGON,
+            ),
+            (
+                "KANAGAWA_LOTUS",
+                Palette::KANAGAWA_LOTUS,
+                &EXTENDED_KANAGAWA_LOTUS,
+            ),
             ("MOONFLY", Palette::MOONFLY, &EXTENDED_MOONFLY),
             ("NIGHTFLY", Palette::NIGHTFLY, &EXTENDED_NIGHTFLY),
             ("OXOCARBON", Palette::OXOCARBON, &EXTENDED_OXOCARBON),
@@ -824,7 +877,10 @@ mod tests {
             extended.danger.strong,
         ];
 
-        pairs.iter().flat_map(|pair| [pair.color, pair.text]).collect()
+        pairs
+            .iter()
+            .flat_map(|pair| [pair.color, pair.text])
+            .collect()
     }
 
     #[test]
@@ -846,8 +902,7 @@ mod tests {
                 ));
             }
 
-            std::fs::write(path, output.trim_end().to_owned() + "\n")
-                .unwrap();
+            std::fs::write(path, output.trim_end().to_owned() + "\n").unwrap();
 
             return;
         }
@@ -857,7 +912,9 @@ mod tests {
 
             assert_eq!(generated.is_dark, precomputed.is_dark, "{name}");
 
-            for (a, b) in colors(&generated).into_iter().zip(colors(precomputed)) {
+            for (a, b) in
+                colors(&generated).into_iter().zip(colors(precomputed))
+            {
                 for (x, y) in [(a.r, b.r), (a.g, b.g), (a.b, b.b), (a.a, b.a)] {
                     assert!(
                         (x - y).abs() < 1e-4,

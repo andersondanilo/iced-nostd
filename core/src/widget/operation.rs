@@ -12,10 +12,10 @@ pub use text_input::TextInput;
 use crate::widget::Id;
 use crate::{Rectangle, Vector};
 
+use alloc::rc::Rc;
 use core::any::Any;
 use core::fmt;
 use core::marker::PhantomData;
-use alloc::rc::Rc;
 
 /// A piece of logic that can traverse the widget tree of an application in
 /// order to query or update some widget state.

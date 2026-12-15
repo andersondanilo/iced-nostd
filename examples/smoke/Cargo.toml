@@ -1,0 +1,16 @@
+[package]
+name = "smoke"
+description = "Links the whole no_std iced stack for a bare-metal RISC-V target (ESP32-C2)"
+version = "0.0.0"
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "smoke"
+test = false
+bench = false
+
+[dependencies]
+iced_core.workspace = true
+iced_runtime.workspace = true
+iced_widget.workspace = true

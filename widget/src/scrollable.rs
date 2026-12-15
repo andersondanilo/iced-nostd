@@ -73,12 +73,8 @@ pub use operation::scrollable::{AbsoluteOffset, RelativeOffset};
 ///     ]).into()
 /// }
 /// ```
-pub struct Scrollable<
-    'a,
-    Message,
-    Theme,
-    Renderer,
-> where
+pub struct Scrollable<'a, Message, Theme, Renderer>
+where
     Theme: Catalog,
     Renderer: text::Renderer,
 {

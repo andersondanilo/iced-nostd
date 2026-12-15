@@ -2,7 +2,9 @@ use crate::{Point, Rectangle, Vector};
 
 use core::f32::consts::{FRAC_PI_2, PI};
 use core::fmt::Display;
-use core::ops::{Add, AddAssign, Div, Mul, RangeInclusive, Rem, Sub, SubAssign};
+use core::ops::{
+    Add, AddAssign, Div, Mul, RangeInclusive, Rem, Sub, SubAssign,
+};
 
 /// Degrees
 #[derive(Debug, Copy, Clone, PartialEq, PartialOrd)]
