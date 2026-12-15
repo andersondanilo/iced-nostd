@@ -83,7 +83,6 @@ use crate::core::{
 use crate::overlay::menu::{self, Menu};
 
 use ::alloc::borrow::Borrow;
-use ::core::f32;
 
 /// A widget for selecting a single value from a list of options.
 ///
