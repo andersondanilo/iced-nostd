@@ -20,13 +20,17 @@ all-features = true
 
 [features]
 default = []
-std = ["iced_core/std", "thiserror/std"]
-image = ["iced_core/image"]
+std = ["iced_core/std", "thiserror/std", "iced_graphics?/std"]
+image = ["iced_core/image", "iced_graphics?/image"]
+canvas = ["dep:iced_graphics"]
 advanced = ["iced_core/advanced"]
 crisp = ["iced_core/crisp"]
 
 [dependencies]
 iced_core.workspace = true
+
+iced_graphics.workspace = true
+iced_graphics.optional = true
 
 log.workspace = true
 num-traits.workspace = true

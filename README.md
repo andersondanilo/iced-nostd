@@ -1,93 +1,107 @@
 # iced-nostd
 
-Fork `no_std` de [iced](https://github.com/iced-rs/iced) **0.14.0** (`iced_core`,
-`iced_widget` e uma versão reduzida de `iced_runtime`), preparado para rodar em
-microcontroladores sem sistema operacional, com o **ESP32-C2** como alvo
-principal. Um renderer baseado em
-[`embedded-graphics`](https://github.com/embedded-graphics/embedded-graphics)
-ainda vai ser implementado; este repositório é a base para ele.
+A `no_std` fork of [iced](https://github.com/iced-rs/iced) **0.14.0** (`iced_core`,
+`iced_widget`, and reduced versions of `iced_graphics` and `iced_runtime`), ready to
+run on microcontrollers without an operating system. The main target is the
+**ESP32-C2**. A renderer based on
+[`embedded-graphics`](https://github.com/embedded-graphics/embedded-graphics) is
+planned; this repository is the foundation for it.
 
-| Crate | Origem | O que é |
+| Crate | Upstream | What it is |
 |---|---|---|
-| `iced_core` | `iced/core` | Tipos base: layout, eventos, `Widget`, `Element`, traits de `Renderer`, temas |
-| `iced_widget` | `iced/widget` | Widgets prontos (button, text, slider, scrollable, text_input, ...) |
-| `iced_runtime` | `iced/runtime` (reduzido) | `UserInterface` + driver síncrono `Program`/`Instance` |
-| `examples/smoke` | novo | Binário bare-metal que linka a pilha inteira para `riscv32imc-unknown-none-elf` |
+| `iced_core` | `iced/core` | Base types: layout, events, `Widget`, `Element`, `Renderer` traits, themes |
+| `iced_graphics` | `iced/graphics` (reduced) | Backend-agnostic 2D geometry (`Path`, `Frame`, `Stroke`, `Fill`, gradients, caches) used by `canvas` |
+| `iced_widget` | `iced/widget` | Built-in widgets (button, text, slider, scrollable, text_input, canvas...) |
+| `iced_runtime` | `iced/runtime` (reduced) | `UserInterface` plus a synchronous `Program`/`Instance` driver |
+| `examples/smoke` | new | Bare-metal binary that links the whole stack for `riscv32imc-unknown-none-elf` |
 
-O histórico do git começa com uma importação limpa do upstream (`731c1f6`,
-tag `0.14.0`, commit `3997291f`); todas as mudanças do fork vêm depois e dá para
-inspecioná-las com `git diff 731c1f6`.
+The git history starts with a clean import of upstream (`731c1f6`, tag `0.14.0`,
+commit `3997291f`). Every change made by the fork comes after it, so
+`git diff 731c1f6` shows exactly what the fork changes. (`iced_graphics` and
+`canvas` were imported later from the same tag.)
 
-## Por que um fork?
+## Why a fork?
 
-O ESP32-C2 usa um núcleo `riscv32imc`:
+The ESP32-C2 has a `riscv32imc` core:
 
-- **sem `std`** (`no_std` + `alloc`);
-- **sem compare-and-swap atômico** (falta a extensão `A`). Por isso `alloc::sync::Arc`,
-  `OnceLock`, `LazyLock`, `AtomicU64::fetch_add`, `bytes` e `smol_str` não existem ou
-  não compilam;
-- **sem FPU**: as funções de `f32` (`floor`, `sqrt`, `sin`...) não existem em `core`;
-- **~272 KB de SRAM**.
+- **no `std`** (`no_std` + `alloc`);
+- **no atomic compare-and-swap** (the `A` extension is missing). This means
+  `alloc::sync::Arc`, `OnceLock`, `LazyLock`, `AtomicU64::fetch_add`, `bytes` and
+  `smol_str` are either unavailable or do not compile;
+- **no FPU**, so the `f32` math functions (`floor`, `sqrt`, `sin`...) do not exist in `core`;
+- **~272 KB of SRAM**.
 
-## O que mudou em relação ao upstream
+## Changes from upstream
 
 ### `iced_core`
-- `#![no_std]` + `alloc`. A feature opcional `std` serve só para conveniência no host
-  (relógio real).
-- **`time::Instant` próprio** (microssegundos, `u64`). Sem `std`,
-  `Instant::now()` devolve um *frame clock* que o seu loop principal atualiza com
-  `time::set_now(...)`. Isso mantém a biblioteca sem `unsafe` e independente de HAL.
-- **`Rc` no lugar de `Arc`** (`Theme::Custom`, `image::Allocation`, `text::editor::Action::Paste`,
-  `widget::operation::map`). O trait `widget::Operation` não exige mais `Send`.
-- **`Bytes` próprio**: aponta para dados `'static` sem copiar (ideal para assets na
-  flash) ou compartilha memória do heap com `Rc`.
-- **`SmolStr` próprio**: strings de até 22 bytes inline, as maiores em `Rc<str>`.
-- **`Animation` reimplementada** sem `lilt`, com a mesma API (`Easing`, `go`,
-  `interpolate`, `repeat`, `auto_reverse`, ...).
-- **Paletas estendidas pré-calculadas** (`theme/palette/generated.rs`) em vez de
-  `LazyLock`: zero custo de inicialização e ficam na flash. Um teste confere que estão
-  atualizadas (`ICED_REGENERATE_PALETTES=1 cargo test -p iced_core --features std generated_palettes`
-  regenera).
-- Matemática de float via `num-traits` + `libm`.
-- IDs únicos (`widget::Id`, `window::Id`, `image::Id`) usam `fetch_add` quando o alvo
-  tem CAS e load+store caso contrário.
-- `image::Handle`: sem caminhos de arquivo. Variantes `Bytes` (codificado), `Rgba` e a
-  nova `Raw { format, .. }` com `Format::{Rgb565Le, Rgb565Be, Rgb888, Gray8, BinaryColor, Rgba8888}`,
-  para que o renderer use direto o formato nativo do display.
-- Removidos: `svg`, `window::{settings, icon, screenshot}`, eventos de arrastar arquivos,
-  `renderer::Headless`, detecção de tema via `ICED_THEME`.
-- O renderer nulo (`()`) é compilado sempre, e não só em debug, para testes e checagens no alvo.
+- `#![no_std]` + `alloc`. The optional `std` feature only adds conveniences on the host
+  (a real clock).
+- **Custom `time::Instant`** (microseconds, `u64`). Without `std`, `Instant::now()`
+  returns a *frame clock* that your main loop updates with `time::set_now(...)`. This
+  keeps the library free of `unsafe` code and independent of any HAL.
+- **`Rc` instead of `Arc`** (`Theme::Custom`, `image::Allocation`,
+  `text::editor::Action::Paste`, `widget::operation::map`). The `widget::Operation`
+  trait no longer requires `Send`.
+- **Custom `Bytes`**: points to `'static` data without copying it, which is ideal for
+  assets stored in flash, or shares heap memory through `Rc`.
+- **Custom `SmolStr`**: strings of up to 22 bytes are stored inline; longer ones in `Rc<str>`.
+- **`Animation` reimplemented** without `lilt`, keeping the same API (`Easing`, `go`,
+  `interpolate`, `repeat`, `auto_reverse`...).
+- **Precomputed extended palettes** (`theme/palette/generated.rs`) instead of
+  `LazyLock`: no startup cost, and they live in flash. A test checks that they are up to
+  date. To regenerate them, run
+  `ICED_REGENERATE_PALETTES=1 cargo test -p iced_core --features std generated_palettes`.
+- Float math goes through `num-traits` + `libm`.
+- Unique IDs (`widget::Id`, `window::Id`, `image::Id`, cache groups) use the new public
+  `counter::Counter`. It uses `fetch_add` when the target has CAS, and a load followed by
+  a store otherwise.
+- `image::Handle` no longer accepts file paths. It has three variants: `Bytes` (encoded),
+  `Rgba`, and the new `Raw { format, .. }` with
+  `Format::{Rgb565Le, Rgb565Be, Rgb888, Gray8, BinaryColor, Rgba8888}`, so the renderer
+  can use the display's native pixel format directly.
+- Removed: `svg`, `window::{settings, icon, screenshot}`, file drag-and-drop events,
+  `renderer::Headless`, and theme detection through `ICED_THEME`.
+- The null renderer (`()`) is always compiled, not only in debug builds, so it can be
+  used for tests and on-target checks.
+
+### `iced_graphics`
+- Only the `geometry` module (plus `cache` and `gradient`) remains. Paths are built with
+  [`lyon_path`](https://docs.rs/lyon_path), which works without `std`.
+- Removed: compositors, layers, meshes, damage tracking, `cosmic-text` shaping (including
+  `geometry::Text::draw_with`, so renderers draw canvas text natively), image decoding,
+  SVG, and the GPU packing of gradients.
 
 ### `iced_widget`
-- Depende só de `iced_core` (sem `iced_renderer`/`iced_graphics`/`iced_runtime`).
-- **Sem parâmetros padrão de `Theme`/`Renderer`**, porque não existe um renderer padrão.
-  Defina aliases no seu app (ou no futuro crate do renderer):
+- Depends only on `iced_core`, plus `iced_graphics` when the `canvas` feature is enabled.
+- **No default `Theme`/`Renderer` type parameters**, because there is no default renderer.
+  Define aliases in your app (or in the future renderer crate):
   ```rust
   pub type Element<'a, Message> =
-      iced_widget::core::Element<'a, Message, iced_widget::Theme, MeuRenderer>;
+      iced_widget::core::Element<'a, Message, iced_widget::Theme, MyRenderer>;
   ```
-- Removidos: `canvas`, `shader`, `svg`, `qr_code`, `markdown` e `lazy`.
-- `image` (e `image::Viewer`) atrás da feature `image`.
-- Widgets disponíveis: `button`, `checkbox`, `column`/`row`/`grid`/`stack`, `container`,
-  `combo_box`, `float`, `keyed_column`, `mouse_area`, `pane_grid`, `pick_list`, `pin`,
-  `progress_bar`, `radio`, `responsive`, `rule`, `scrollable`, `sensor`, `slider`,
-  `vertical_slider`, `space`, `table`, `text`/`rich_text`, `text_input`, `text_editor`,
-  `themer`, `toggler` e `tooltip`.
+- `canvas` is behind the `canvas` feature, and `image` (with `image::Viewer`) is behind
+  the `image` feature.
+- Removed: `shader`, `svg`, `qr_code`, `markdown` and `lazy`.
+- Available widgets: `button`, `canvas`, `checkbox`, `column`/`row`/`grid`/`stack`,
+  `container`, `combo_box`, `float`, `image`, `keyed_column`, `mouse_area`, `pane_grid`,
+  `pick_list`, `pin`, `progress_bar`, `radio`, `responsive`, `rule`, `scrollable`,
+  `sensor`, `slider`, `vertical_slider`, `space`, `table`, `text`/`rich_text`,
+  `text_input`, `text_editor`, `themer`, `toggler` and `tooltip`.
 
 ### `iced_runtime`
-- Mantém só o `UserInterface` (layout, eventos e desenho).
-- Novo trait **`Program`** (`update`/`view`/`theme`, síncrono) e driver **`Instance`**:
-  - `queue_event`: aceita `Event::Touch` e atualiza o cursor (os widgets do iced usam a
-    posição do cursor também para toque); o cursor é "esquecido" depois do `FingerLifted`;
-  - `update`: processa eventos e mensagens;
-  - `is_redraw_needed` / `next_redraw`: dizem quando redesenhar (para economizar CPU e
-    energia, ou dormir até o próximo frame);
-  - `redraw`: emite `RedrawRequested(now)` (animações, cursor piscando) e desenha;
-  - `publish`: injeta mensagens vindas de timers, sensores, rede...;
-  - `operate`: aplica operações de widget (ex.: focar um `text_input`).
-- Removidos: `Task`, futures, subscriptions, janelas, clipboard do sistema e carregamento de fontes.
+- Only `UserInterface` (layout, events and drawing) is kept.
+- New **`Program`** trait (`update`/`view`/`theme`, synchronous) and **`Instance`** driver:
+  - `queue_event` accepts `Event::Touch` and updates the cursor. iced widgets use the
+    cursor position for touch input too. The cursor is forgotten after `FingerLifted`;
+  - `update` processes the queued events and messages;
+  - `is_redraw_needed` and `next_redraw` tell you when to redraw, so you can save CPU and
+    power or sleep until the next frame;
+  - `redraw` emits `RedrawRequested(now)` (for animations and blinking cursors), then draws;
+  - `publish` injects messages from timers, sensors, the network...;
+  - `operate` applies widget operations, e.g. focusing a `text_input`.
+- Removed: `Task`, futures, subscriptions, windows, the system clipboard and font loading.
 
-## Uso no ESP32-C2 (esboço)
+## Usage on the ESP32-C2 (sketch)
 
 ```rust
 #![no_std]
@@ -102,7 +116,7 @@ fn main() -> ! {
     let peripherals = esp_hal::init(esp_hal::Config::default());
     esp_alloc::heap_allocator!(size: 96 * 1024);
 
-    let mut renderer = /* futuro renderer embedded-graphics */;
+    let mut renderer = /* future embedded-graphics renderer */;
     let mut instance = Instance::new(App::default(), iced_core::Size::new(320.0, 240.0));
 
     loop {
@@ -111,7 +125,7 @@ fn main() -> ! {
         );
         time::set_now(now);
 
-        // touch / botões / encoder -> iced_core::Event
+        // touch panel / buttons / encoder -> iced_core::Event
         while let Some(event) = poll_input() {
             instance.queue_event(event);
         }
@@ -120,68 +134,88 @@ fn main() -> ! {
 
         if instance.is_redraw_needed(now) {
             instance.redraw(now, &mut renderer, &mut clipboard::Null);
-            renderer.flush(&mut display); // envia o framebuffer / regiões sujas
+            renderer.flush(&mut display); // send the framebuffer / dirty regions
         }
     }
 }
 ```
 
-O `examples/smoke` mostra um app completo (slider, toggler, checkbox, progress bar,
-botão) rodando com o renderer nulo. Ele linka para `riscv32imc-unknown-none-elf`
-com cerca de **62 KB de `.text` + 19 KB de `.rodata`** em release (`opt-level = "s"`, LTO).
+`examples/smoke` shows a complete app (slider, toggler, checkbox, progress bar, canvas
+gauge, button) running on the null renderer. It links for
+`riscv32imc-unknown-none-elf` at about **77 KB of `.text` + 19 KB of `.rodata`** in
+release (`opt-level = "s"`, LTO). About 15 KB of that is the canvas and `lyon_path`.
 
-## Guia para o futuro renderer `embedded-graphics`
+## Guide for the future `embedded-graphics` renderer
 
-Um renderer precisa implementar:
+A renderer needs to implement:
 
-1. **`iced_core::Renderer`**: `fill_quad` (retângulo com `Border`: raio, largura, cor; o `Shadow`
-   pode ser ignorado), `start_layer`/`end_layer` (pilha de *clip rects*),
-   `start_transformation`/`end_transformation` (na prática, só translação, usada pelo
-   `scrollable`), `reset` e `allocate_image` (pode só chamar o callback com
-   `Err(image::Error::Unsupported)`).
-2. **`iced_core::text::Renderer`**: `type Font` (ex.: um wrapper de
-   `&'static MonoFont`, ou o próprio `iced_core::Font` mapeado para fontes mono),
-   `type Paragraph` (medição e layout com métricas monoespaçadas: `min_bounds`,
-   `hit_test`, `grapheme_position`, quebra de linha), `type Editor` (se `type Font = iced_core::Font` e o
-   `text_editor` não for usado, pode começar como `()`, que já implementa o trait),
-   `fill_paragraph`, `fill_text` e as constantes de ícones (`CHECKMARK_ICON` e afins,
-   que podem virar caracteres ASCII da fonte).
-3. Opcional, **`iced_core::image::Renderer`** com a feature `image`: mapear
-   `Handle::Raw { format: Rgb565Le, .. }` para `ImageRaw` do embedded-graphics, e
-   `Handle::Bytes` para BMP/QOI (`tinybmp`/`tinyqoi`).
+1. **`iced_core::Renderer`**:
+   - `fill_quad`: a rectangle with a `Border` (radius, width, color). The `Shadow` can be
+     ignored.
+   - `start_layer`/`end_layer`: a stack of clip rectangles.
+   - `start_transformation`/`end_transformation`: in practice only translation, which
+     `scrollable` uses.
+   - `reset`.
+   - `allocate_image`: it can simply call the callback with
+     `Err(image::Error::Unsupported)`.
+2. **`iced_core::text::Renderer`**:
+   - `type Font`: e.g. a wrapper around `&'static MonoFont`, or `iced_core::Font` mapped
+     to monospace fonts.
+   - `type Paragraph`: measurement and layout with monospace metrics (`min_bounds`,
+     `hit_test`, `grapheme_position`, line wrapping).
+   - `type Editor`: if `type Font = iced_core::Font` and `text_editor` is not used, it can
+     start as `()`, which already implements the trait.
+   - `fill_paragraph` and `fill_text`.
+   - The icon constants (`CHECKMARK_ICON` and friends), which can be ASCII characters of
+     the font.
+3. Optional, with the `image` feature: **`iced_core::image::Renderer`**. Map
+   `Handle::Raw { format: Rgb565Le, .. }` to embedded-graphics' `ImageRaw`, and
+   `Handle::Bytes` to BMP/QOI (`tinybmp`/`tinyqoi`).
+4. Optional, with the `canvas` feature: **`iced_graphics::geometry::Renderer`**, with a
+   `frame::Backend`:
+   - Record or rasterize `Path`s by flattening them with
+     `lyon_path::iterator::PathIterator::flattened` on `path.raw().iter()`.
+   - Map `Stroke` and `Fill` to embedded-graphics `PrimitiveStyle`, or to a scanline fill.
+   - Draw `geometry::Text` with the same fonts as `text::Renderer`.
+   - The `Cached` geometry type can be a `Rc<[Primitive]>`, so unchanged canvases are not
+     recomputed.
 
-Recomendações para o ESP32-C2:
-- **RAM**: um framebuffer RGB565 de 320×240 ocupa 150 KB. Prefira desenhar por
-  faixas/tiles ou só nas regiões sujas, usando `DrawTarget::fill_contiguous` no display.
-- **Float**: o layout do iced usa `f32` com soft-float. Converta para inteiros na
-  fronteira do renderer e evite recalcular `view()` sem necessidade, usando
-  `is_redraw_needed`.
-- **Cores**: `Color` é `f32` linear 0..1. Converta uma vez para `Rgb565`, e considere um
-  `Theme::custom` com poucas cores.
-- Use `iced_core::Bytes::from_static(include_bytes!(..))` para não copiar assets da flash
-  para a RAM.
+Tips for the ESP32-C2:
+- **RAM**: an RGB565 framebuffer for 320×240 takes 150 KB. Prefer drawing in
+  strips/tiles, or only in dirty regions, using `DrawTarget::fill_contiguous` on the
+  display.
+- **Floats**: iced's layout uses `f32`, which is software-emulated here. Convert to
+  integers at the renderer boundary, and avoid calling `view()` unnecessarily by
+  checking `is_redraw_needed`. For `canvas`, use `canvas::Cache` so paths are only
+  rebuilt when they change.
+- **Colors**: `Color` stores linear `f32` channels in 0..1. Convert to `Rgb565` once, and
+  consider a `Theme::custom` with few colors.
+- Use `iced_core::Bytes::from_static(include_bytes!(..))` so assets are not copied from
+  flash into RAM.
 
-## Desenvolvimento
+## Development
 
 ```sh
-# testes no host
-cargo test --workspace --features iced_widget/image,iced_widget/advanced
+# host tests
+cargo test --workspace --features iced_widget/image,iced_widget/advanced,iced_widget/canvas
 cargo test --workspace --features iced_core/std
 
-# checagem no alvo do ESP32-C2
-cargo check -p iced_widget --target riscv32imc-unknown-none-elf --features image,advanced
+# checks for the ESP32-C2 target
+cargo check -p iced_widget --target riscv32imc-unknown-none-elf --features image,advanced,canvas
 cargo build -p smoke --release --target riscv32imc-unknown-none-elf
 ```
 
-O `rust-toolchain.toml` já instala o alvo `riscv32imc-unknown-none-elf`. A CI
-(`.github/workflows/ci.yml`) roda formatação, testes e o link bare-metal.
+`rust-toolchain.toml` installs the `riscv32imc-unknown-none-elf` target. CI
+(`.github/workflows/ci.yml`) runs formatting, tests and the bare-metal link.
 
-### Sincronizando com o upstream
-As mudanças em relação ao upstream ficam isoladas a partir do commit de importação. Para
-atualizar: importe a nova versão do upstream num branch, aplique o diff
-`git diff 731c1f6 HEAD -- core widget runtime` e resolva os conflitos. O script de
-regeneração das paletas e os testes ajudam a validar.
+### Syncing with upstream
+The fork's changes are isolated after the import commit. To update to a new upstream
+version:
 
-## Licença
+1. Import the new upstream version into a branch.
+2. Apply `git diff 731c1f6 HEAD -- core graphics widget runtime`, and resolve conflicts.
+3. Validate with the tests and the palette regeneration script.
 
-MIT, como o iced. Veja [LICENSE](LICENSE).
+## License
+
+MIT, like iced. See [LICENSE](LICENSE).

@@ -1,4 +1,4 @@
-//! Unique identifier generation for targets with or without atomic CAS.
+//! Generate unique identifiers on targets with or without atomic CAS.
 use core::sync::atomic::{AtomicUsize, Ordering};
 
 /// A monotonic counter used to generate unique identifiers.
@@ -8,13 +8,21 @@ use core::sync::atomic::{AtomicUsize, Ordering};
 /// identifiers are generated from a single execution context (i.e. not
 /// concurrently from interrupt handlers).
 #[derive(Debug)]
-pub(crate) struct Counter(AtomicUsize);
+pub struct Counter(AtomicUsize);
+
+impl Default for Counter {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl Counter {
+    /// Creates a new [`Counter`] starting at zero.
     pub const fn new() -> Self {
         Self(AtomicUsize::new(0))
     }
 
+    /// Returns the current value of the [`Counter`] and increments it.
     pub fn next(&self) -> usize {
         #[cfg(target_has_atomic = "ptr")]
         {

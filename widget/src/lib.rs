@@ -14,8 +14,9 @@
 //!     iced_widget::core::Element<'a, Message, iced_widget::Theme, MyRenderer>;
 //! ```
 //!
-//! The `canvas`, `shader`, `svg`, `qr_code`, `markdown` and `lazy` widgets
-//! of upstream iced are not available.
+//! The [`Canvas`] widget is available behind the `canvas` feature. The
+//! `shader`, `svg`, `qr_code`, `markdown` and `lazy` widgets of upstream iced
+//! are not available.
 #![no_std]
 #![doc(
     html_logo_url = "https://raw.githubusercontent.com/iced-rs/iced/9ab6923e943f784985e9ef9ca28b10278297225d/docs/logo.svg"
@@ -27,6 +28,9 @@ extern crate alloc;
 extern crate std;
 
 pub use iced_core as core;
+
+#[cfg(feature = "canvas")]
+pub use iced_graphics as graphics;
 
 #[doc(hidden)]
 pub mod __private {
@@ -129,6 +133,13 @@ pub use toggler::Toggler;
 pub use tooltip::Tooltip;
 #[doc(no_inline)]
 pub use vertical_slider::VerticalSlider;
+
+#[cfg(feature = "canvas")]
+pub mod canvas;
+
+#[cfg(feature = "canvas")]
+#[doc(no_inline)]
+pub use canvas::Canvas;
 
 #[cfg(feature = "image")]
 pub mod image;

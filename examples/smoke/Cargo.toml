@@ -13,4 +13,5 @@ bench = false
 [dependencies]
 iced_core.workspace = true
 iced_runtime.workspace = true
-iced_widget.workspace = true
+libm.workspace = true
+iced_widget = { workspace = true, features = ["canvas"] }

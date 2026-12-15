@@ -2,12 +2,13 @@
 resolver = "3"
 members = [
     "core",
+    "graphics",
     "runtime",
     "widget",
     "examples/smoke",
 ]
 # `smoke` is a bare-metal binary: build it with `--target riscv32imc-unknown-none-elf`
-default-members = ["core", "runtime", "widget"]
+default-members = ["core", "graphics", "runtime", "widget"]
 
 [workspace.package]
 version = "0.14.0-nostd.0"
@@ -21,6 +22,7 @@ keywords = ["gui", "ui", "embedded", "no_std", "elm"]
 rust-version = "1.88"
 
 [workspace.dependencies]
+iced_graphics = { version = "0.14.0-nostd.0", path = "graphics", default-features = false }
 iced_core = { version = "0.14.0-nostd.0", path = "core", default-features = false }
 iced_runtime = { version = "0.14.0-nostd.0", path = "runtime", default-features = false }
 iced_widget = { version = "0.14.0-nostd.0", path = "widget", default-features = false }
@@ -29,6 +31,7 @@ bitflags = { version = "2.0", default-features = false }
 glam = { version = "0.25", default-features = false, features = ["libm"] }
 libm = "0.2"
 log = { version = "0.4", default-features = false }
+lyon_path = { version = "1.0", default-features = false }
 num-traits = { version = "0.2", default-features = false, features = ["libm"] }
 rustc-hash = { version = "2.0", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["alloc"] }

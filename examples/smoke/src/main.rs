@@ -15,16 +15,20 @@
 extern crate alloc;
 
 use iced_core::clipboard;
+use iced_core::mouse;
 use iced_core::time::{self, Instant};
 use iced_core::touch;
-use iced_core::{Element, Event, Length, Point, Size};
+use iced_core::{Color, Element, Event, Length, Point, Rectangle, Size};
 use iced_runtime::{Instance, Program};
+use iced_widget::canvas::{self, Frame, Geometry, Path, Stroke};
 use iced_widget::{
     Theme, button, center, checkbox, column, progress_bar, row, slider, text,
     toggler,
 };
 
 use alloc::string::String;
+use alloc::vec;
+use alloc::vec::Vec;
 
 struct Thermostat {
     target: f32,
@@ -67,6 +71,9 @@ impl Program for Thermostat {
                 slider(10.0..=30.0, self.target, Message::TargetChanged)
                     .step(0.5_f32),
                 progress_bar(10.0..=30.0, self.target),
+                iced_widget::canvas(Gauge { value: self.target })
+                    .width(Length::Fill)
+                    .height(60),
                 row![
                     toggler(self.heating)
                         .label("Heating")
@@ -87,6 +94,70 @@ impl Program for Thermostat {
 
     fn theme(&self) -> Theme {
         Theme::Dark
+    }
+}
+
+/// A canvas drawing a half-circle gauge.
+struct Gauge {
+    value: f32,
+}
+
+impl canvas::Program<Message, Theme, ()> for Gauge {
+    type State = canvas::Cache<()>;
+
+    fn draw(
+        &self,
+        cache: &Self::State,
+        renderer: &(),
+        _theme: &Theme,
+        bounds: Rectangle,
+        _cursor: mouse::Cursor,
+    ) -> Vec<Geometry<()>> {
+        let geometry =
+            cache.draw(renderer, bounds.size(), |frame: &mut Frame<()>| {
+                let center = Point::new(frame.width() / 2.0, frame.height());
+                let radius = frame.height() - 4.0;
+                let ratio = (self.value - 10.0) / 20.0;
+
+                let background = Path::new(|path| {
+                    path.arc(canvas::path::Arc {
+                        center,
+                        radius,
+                        start_angle: iced_core::Radians::PI,
+                        end_angle: iced_core::Radians(
+                            2.0 * core::f32::consts::PI,
+                        ),
+                    });
+                });
+
+                let needle = Path::line(
+                    center,
+                    center
+                        + iced_core::Vector::new(
+                            -radius * libm::cosf(ratio * core::f32::consts::PI),
+                            -radius * libm::sinf(ratio * core::f32::consts::PI),
+                        ),
+                );
+
+                frame.stroke(
+                    &background,
+                    Stroke::default().with_width(4.0).with_color(Color::WHITE),
+                );
+                frame.stroke(
+                    &needle,
+                    Stroke::default()
+                        .with_width(2.0)
+                        .with_color(Color::from_rgb(1.0, 0.3, 0.2)),
+                );
+                frame.fill_text(canvas::Text {
+                    content: "C".into(),
+                    position: center,
+                    color: Color::WHITE,
+                    ..canvas::Text::default()
+                });
+            });
+
+        vec![geometry]
     }
 }
 
