@@ -1,15 +1,17 @@
 [package]
-name = "iced_core"
+name = "iced_nostd_core"
 description = "The essential ideas of iced (no_std fork for embedded targets)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
 rust-version.workspace = true
+
+[lib]
+name = "iced_core"
 
 [lints]
 workspace = true

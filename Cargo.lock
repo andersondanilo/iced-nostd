@@ -39,8 +39,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "iced_core"
-version = "0.14.0-nostd.0"
+name = "iced_nostd_core"
+version = "0.1.0"
 dependencies = [
  "bitflags",
  "glam",
@@ -54,29 +54,29 @@ dependencies = [
 ]
 
 [[package]]
-name = "iced_graphics"
-version = "0.14.0-nostd.0"
+name = "iced_nostd_graphics"
+version = "0.1.0"
 dependencies = [
- "iced_core",
+ "iced_nostd_core",
  "log",
  "lyon_path",
  "num-traits",
 ]
 
 [[package]]
-name = "iced_runtime"
-version = "0.14.0-nostd.0"
+name = "iced_nostd_runtime"
+version = "0.1.0"
 dependencies = [
- "iced_core",
- "iced_widget",
+ "iced_nostd_core",
+ "iced_nostd_widget",
 ]
 
 [[package]]
-name = "iced_widget"
-version = "0.14.0-nostd.0"
+name = "iced_nostd_widget"
+version = "0.1.0"
 dependencies = [
- "iced_core",
- "iced_graphics",
+ "iced_nostd_core",
+ "iced_nostd_graphics",
  "log",
  "num-traits",
  "rustc-hash",
@@ -185,9 +185,9 @@ dependencies = [
 name = "smoke"
 version = "0.0.0"
 dependencies = [
- "iced_core",
- "iced_runtime",
- "iced_widget",
+ "iced_nostd_core",
+ "iced_nostd_runtime",
+ "iced_nostd_widget",
  "libm",
 ]
 

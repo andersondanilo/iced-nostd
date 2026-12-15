@@ -20,6 +20,24 @@ commit `3997291f`). Every change made by the fork comes after it, so
 `git diff 731c1f6` shows exactly what the fork changes. (`iced_graphics` and
 `canvas` were imported later from the same tag.)
 
+## Installation
+
+The crates are published on crates.io as `iced_nostd_core`, `iced_nostd_graphics`,
+`iced_nostd_runtime` and `iced_nostd_widget`, but their library names stay
+`iced_core`, `iced_graphics`, `iced_runtime` and `iced_widget`, so code written for
+upstream iced imports them unchanged:
+
+```toml
+[dependencies]
+iced_nostd_core = "0.1"
+iced_nostd_widget = "0.1"
+```
+
+```rust
+use iced_core::Element;
+use iced_widget::button;
+```
+
 ## Why a fork?
 
 The ESP32-C2 has a `riscv32imc` core:
@@ -50,7 +68,7 @@ The ESP32-C2 has a `riscv32imc` core:
 - **Precomputed extended palettes** (`theme/palette/generated.rs`) instead of
   `LazyLock`: no startup cost, and they live in flash. A test checks that they are up to
   date. To regenerate them, run
-  `ICED_REGENERATE_PALETTES=1 cargo test -p iced_core --features std generated_palettes`.
+  `ICED_REGENERATE_PALETTES=1 cargo test -p iced_nostd_core --features std generated_palettes`.
 - Float math goes through `num-traits` + `libm`.
 - Unique IDs (`widget::Id`, `window::Id`, `image::Id`, cache groups) use the new public
   `counter::Counter`. It uses `fetch_add` when the target has CAS, and a load followed by
@@ -197,11 +215,11 @@ Tips for the ESP32-C2:
 
 ```sh
 # host tests
-cargo test --workspace --features iced_widget/image,iced_widget/advanced,iced_widget/canvas
-cargo test --workspace --features iced_core/std
+cargo test --workspace --features iced_nostd_widget/image,iced_nostd_widget/advanced,iced_nostd_widget/canvas
+cargo test --workspace --features iced_nostd_core/std
 
 # checks for the ESP32-C2 target
-cargo check -p iced_widget --target riscv32imc-unknown-none-elf --features image,advanced,canvas
+cargo check -p iced_nostd_widget --target riscv32imc-unknown-none-elf --features image,advanced,canvas
 cargo build -p smoke --release --target riscv32imc-unknown-none-elf
 ```
 

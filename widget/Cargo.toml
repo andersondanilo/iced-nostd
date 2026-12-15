@@ -1,15 +1,17 @@
 [package]
-name = "iced_widget"
+name = "iced_nostd_widget"
 description = "The built-in widgets for iced (no_std fork for embedded targets)"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 categories.workspace = true
 keywords.workspace = true
 rust-version.workspace = true
+
+[lib]
+name = "iced_widget"
 
 [lints]
 workspace = true

@@ -11,21 +11,20 @@ members = [
 default-members = ["core", "graphics", "runtime", "widget"]
 
 [workspace.package]
-version = "0.14.0-nostd.0"
+version = "0.1.0" # x-release-please-version
 authors = ["Héctor Ramón Jiménez <hector@hecrj.dev>", "iced-nostd contributors"]
 edition = "2024"
 license = "MIT"
-repository = "https://github.com/iced-rs/iced"
-homepage = "https://iced.rs"
+repository = "https://github.com/andersondanilo/iced-nostd"
 categories = ["gui", "embedded", "no-std"]
 keywords = ["gui", "ui", "embedded", "no_std", "elm"]
 rust-version = "1.88"
 
 [workspace.dependencies]
-iced_graphics = { version = "0.14.0-nostd.0", path = "graphics", default-features = false }
-iced_core = { version = "0.14.0-nostd.0", path = "core", default-features = false }
-iced_runtime = { version = "0.14.0-nostd.0", path = "runtime", default-features = false }
-iced_widget = { version = "0.14.0-nostd.0", path = "widget", default-features = false }
+iced_graphics = { package = "iced_nostd_graphics", version = "0.1.0", path = "graphics", default-features = false } # x-release-please-version
+iced_core = { package = "iced_nostd_core", version = "0.1.0", path = "core", default-features = false } # x-release-please-version
+iced_runtime = { package = "iced_nostd_runtime", version = "0.1.0", path = "runtime", default-features = false } # x-release-please-version
+iced_widget = { package = "iced_nostd_widget", version = "0.1.0", path = "widget", default-features = false } # x-release-please-version
 
 bitflags = { version = "2.0", default-features = false }
 glam = { version = "0.25", default-features = false, features = ["libm"] }

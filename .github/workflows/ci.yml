@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cargo test --workspace --features iced_widget/image,iced_widget/advanced,iced_widget/canvas
-      - run: cargo test --workspace --features iced_core/std
+      - run: cargo test --workspace --features iced_nostd_widget/image,iced_nostd_widget/advanced,iced_nostd_widget/canvas
+      - run: cargo test --workspace --features iced_nostd_core/std
 
   embedded:
     name: no_std (riscv32imc / ESP32-C2)
@@ -26,10 +26,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check crates
         run: |
-          for package in iced_core iced_graphics iced_widget iced_runtime; do
+          for package in iced_nostd_core iced_nostd_graphics iced_nostd_widget iced_nostd_runtime; do
             cargo check -p $package --target riscv32imc-unknown-none-elf
           done
-          cargo check -p iced_widget --target riscv32imc-unknown-none-elf --features image,advanced,crisp,canvas
+          cargo check -p iced_nostd_widget --target riscv32imc-unknown-none-elf --features image,advanced,crisp,canvas
       - name: Link bare-metal binary
         run: |
           cargo build -p smoke --release --target riscv32imc-unknown-none-elf
