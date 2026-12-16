@@ -1,0 +1,27 @@
+[package]
+name = "iced_nostd_futures"
+description = "Subscriptions and stream helpers for iced without an executor (no_std fork for embedded targets)"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+categories.workspace = true
+keywords.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "iced_futures"
+
+[lints]
+workspace = true
+
+[features]
+default = []
+std = ["iced_core/std"]
+
+[dependencies]
+iced_core.workspace = true
+futures-core.workspace = true
+futures-util.workspace = true
+rustc-hash.workspace = true

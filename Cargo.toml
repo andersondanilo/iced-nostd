@@ -2,13 +2,14 @@
 resolver = "3"
 members = [
     "core",
+    "futures",
     "graphics",
     "runtime",
     "widget",
     "examples/smoke",
 ]
 # `smoke` is a bare-metal binary: build it with `--target riscv32imc-unknown-none-elf`
-default-members = ["core", "graphics", "runtime", "widget"]
+default-members = ["core", "futures", "graphics", "runtime", "widget"]
 
 [workspace.package]
 version = "0.1.1" # x-release-please-version
@@ -23,10 +24,13 @@ rust-version = "1.88"
 [workspace.dependencies]
 iced_graphics = { package = "iced_nostd_graphics", version = "0.1.1", path = "graphics", default-features = false } # x-release-please-version
 iced_core = { package = "iced_nostd_core", version = "0.1.1", path = "core", default-features = false } # x-release-please-version
+iced_futures = { package = "iced_nostd_futures", version = "0.1.1", path = "futures", default-features = false } # x-release-please-version
 iced_runtime = { package = "iced_nostd_runtime", version = "0.1.1", path = "runtime", default-features = false } # x-release-please-version
 iced_widget = { package = "iced_nostd_widget", version = "0.1.1", path = "widget", default-features = false } # x-release-please-version
 
 bitflags = { version = "2.0", default-features = false }
+futures-core = { version = "0.3", default-features = false }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 glam = { version = "0.25", default-features = false, features = ["libm"] }
 libm = "0.2"
 log = { version = "0.4", default-features = false }
