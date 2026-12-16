@@ -4,7 +4,7 @@ use iced_runtime::core::mouse;
 use iced_runtime::core::time::Instant;
 use iced_runtime::core::touch;
 use iced_runtime::core::{Element, Event, Point, Size};
-use iced_runtime::{Instance, Program};
+use iced_runtime::{Instance, Program, Task};
 use iced_widget::{Theme, button, column, text};
 
 use std::cell::Cell;
@@ -26,11 +26,13 @@ impl Program for Counter {
     type Theme = Theme;
     type Renderer = ();
 
-    fn update(&mut self, message: Message) {
+    fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Increment => self.value += 1,
             Message::Reset => self.value = 0,
         }
+
+        Task::none()
     }
 
     fn view(&self) -> Element<'_, Message, Theme, ()> {
@@ -116,7 +118,9 @@ impl Program for Styled {
     type Theme = Theme;
     type Renderer = ();
 
-    fn update(&mut self, _message: Message) {}
+    fn update(&mut self, _message: Message) -> Task<Message> {
+        Task::none()
+    }
 
     fn view(&self) -> Element<'_, Message, Theme, ()> {
         let status = Rc::clone(&self.status);

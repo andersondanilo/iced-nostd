@@ -12,7 +12,8 @@ planned; this repository is the foundation for it.
 | `iced_core` | `iced/core` | Base types: layout, events, `Widget`, `Element`, `Renderer` traits, themes |
 | `iced_graphics` | `iced/graphics` (reduced) | Backend-agnostic 2D geometry (`Path`, `Frame`, `Stroke`, `Fill`, gradients, caches) used by `canvas` |
 | `iced_widget` | `iced/widget` | Built-in widgets (button, text, slider, scrollable, text_input, canvas...) |
-| `iced_runtime` | `iced/runtime` (reduced) | `UserInterface` plus a synchronous `Program`/`Instance` driver |
+| `iced_futures` | `iced/futures` (rewritten) | `Subscription` (timers, events, streams) without an executor or atomics |
+| `iced_runtime` | `iced/runtime` (reduced) | `UserInterface`, `Task` and a `Program`/`Instance` driver that polls tasks and subscriptions |
 | `examples/smoke` | new | Bare-metal binary that links the whole stack for `riscv32imc-unknown-none-elf` |
 
 The git history starts with a clean import of upstream (`731c1f6`, tag `0.14.0`,
@@ -106,18 +107,39 @@ The ESP32-C2 has a `riscv32imc` core:
   `sensor`, `slider`, `vertical_slider`, `space`, `table`, `text`/`rich_text`,
   `text_input`, `text_editor`, `themer`, `toggler` and `tooltip`.
 
+### `iced_futures`
+- Rewritten for targets without atomic compare-and-swap (ESP32-C2/C3): no executors,
+  channels, `Arc` or `FuturesUnordered`. Shared state is `Rc`/`RefCell`.
+- **`Subscription`** with the upstream API (`none`, `batch`, `map`, `filter_map`, `with`,
+  `run`, `run_with`, recipes identified by hash) and a `Tracker` that starts, keeps and
+  stops their streams as the subscription changes.
+- Built-ins: `time::every` and `time::sleep` (driven by the frame clock, see
+  `iced_core::time::set_now`), `event::listen`, `listen_with`, `listen_raw` (without a
+  window id) and `keyboard::listen`, `on_key_press`, `on_key_release`.
+
 ### `iced_runtime`
-- Only `UserInterface` (layout, events and drawing) is kept.
-- New **`Program`** trait (`update`/`view`/`theme`, synchronous) and **`Instance`** driver:
+- `UserInterface` (layout, events and drawing) is kept as is.
+- **`Task`** is back with the upstream API (`none`, `done`, `perform`, `run`, `future`,
+  `stream`, `batch`, `map`, `then`, `chain`, `collect`, `discard`, `abortable`,
+  `and_then`, `map_err`) and the widget operation tasks (`widget::operation::focus`,
+  `focus_next`, `is_focused`, `scroll_to`, `select_all`...). `Action` only keeps
+  `Output` and `Widget`.
+- New **`Program`** trait (`update` returns a `Task`, optional `subscription`, `view`,
+  `theme`) and **`Instance`** driver:
   - `queue_event` accepts `Event::Touch` and updates the cursor. iced widgets use the
     cursor position for touch input too. The cursor is forgotten after `FingerLifted`;
-  - `update` processes the queued events and messages;
+  - `update` processes the queued events and messages, and polls the running tasks and
+    subscriptions with a no-op waker (no executor needed: they are polled again on the
+    next update);
+  - `poll(cx)` polls them with a real waker and `next_wakeup` returns the next redraw or
+    timer deadline, for async main loops (e.g. an Embassy task);
+  - `run` starts a task, e.g. at boot;
   - `is_redraw_needed` and `next_redraw` tell you when to redraw, so you can save CPU and
     power or sleep until the next frame;
   - `redraw` emits `RedrawRequested(now)` (for animations and blinking cursors), then draws;
   - `publish` injects messages from timers, sensors, the network...;
   - `operate` applies widget operations, e.g. focusing a `text_input`.
-- Removed: `Task`, futures, subscriptions, windows, the system clipboard and font loading.
+- Removed: windows, the system clipboard and font loading.
 
 ## Usage on the ESP32-C2 (sketch)
 
@@ -148,6 +170,7 @@ fn main() -> ! {
             instance.queue_event(event);
         }
 
+        // processes events and messages, and polls tasks and subscriptions
         instance.update(&mut renderer, &mut clipboard::Null);
 
         if instance.is_redraw_needed(now) {
@@ -158,9 +181,35 @@ fn main() -> ! {
 }
 ```
 
+Tasks and subscriptions work like upstream iced:
+
+```rust
+use iced_runtime::futures::{Subscription, time};
+use iced_runtime::{Program, Task};
+
+impl Program for App {
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Connect => Task::perform(connect(self.network.clone()), Message::Connected),
+            Message::Tick(_now) => { self.seconds += 1; Task::none() }
+            // ...
+        }
+    }
+
+    fn subscription(&self) -> Subscription<Message> {
+        time::every(Duration::from_secs(1)).map(Message::Tick)
+    }
+    // view, theme...
+}
+```
+
+With an async executor such as Embassy, call `instance.poll(cx)` from your UI task and
+wait for it, your input, or `instance.next_wakeup()` (timers), then `update` and
+`redraw` as above.
+
 `examples/smoke` shows a complete app (slider, toggler, checkbox, progress bar, canvas
 gauge, button) running on the null renderer. It links for
-`riscv32imc-unknown-none-elf` at about **77 KB of `.text` + 19 KB of `.rodata`** in
+`riscv32imc-unknown-none-elf` at about **83 KB of `.text` + 19 KB of `.rodata`** in
 release (`opt-level = "s"`, LTO). About 15 KB of that is the canvas and `lyon_path`.
 
 ## Guide for the future `embedded-graphics` renderer
@@ -219,6 +268,7 @@ cargo test --workspace --features iced_nostd_widget/image,iced_nostd_widget/adva
 cargo test --workspace --features iced_nostd_core/std
 
 # checks for the ESP32-C2 target
+cargo check -p iced_nostd_futures -p iced_nostd_runtime --target riscv32imc-unknown-none-elf
 cargo check -p iced_nostd_widget --target riscv32imc-unknown-none-elf --features image,advanced,canvas
 cargo build -p smoke --release --target riscv32imc-unknown-none-elf
 ```

@@ -19,7 +19,7 @@ use iced_core::mouse;
 use iced_core::time::{self, Instant};
 use iced_core::touch;
 use iced_core::{Color, Element, Event, Length, Point, Rectangle, Size};
-use iced_runtime::{Instance, Program};
+use iced_runtime::{Instance, Program, Task};
 use iced_widget::canvas::{self, Frame, Geometry, Path, Stroke};
 use iced_widget::{
     Theme, button, center, checkbox, column, progress_bar, row, slider, text,
@@ -50,7 +50,7 @@ impl Program for Thermostat {
     type Theme = Theme;
     type Renderer = ();
 
-    fn update(&mut self, message: Message) {
+    fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::TargetChanged(target) => self.target = target,
             Message::HeatingToggled(heating) => self.heating = heating,
@@ -62,6 +62,8 @@ impl Program for Thermostat {
         }
 
         self.log.push('.');
+
+        Task::none()
     }
 
     fn view(&self) -> Element<'_, Message, Theme, ()> {

@@ -18,10 +18,11 @@ workspace = true
 
 [features]
 default = []
-std = ["iced_core/std"]
+std = ["iced_core/std", "iced_futures/std"]
 
 [dependencies]
 iced_core.workspace = true
+iced_futures.workspace = true
 
 [dev-dependencies]
 iced_widget.workspace = true

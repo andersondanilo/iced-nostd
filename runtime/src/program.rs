@@ -1,4 +1,5 @@
 //! Run an iced program from your own main loop.
+use crate::Action;
 use crate::core::clipboard::{self, Clipboard};
 use crate::core::mouse;
 use crate::core::renderer;
@@ -6,20 +7,39 @@ use crate::core::theme;
 use crate::core::time::Instant;
 use crate::core::touch;
 use crate::core::widget::Operation;
+use crate::core::widget::operation::Outcome;
 use crate::core::window;
 use crate::core::{Color, Element, Event, Size};
+use crate::futures::subscription::Tracker;
+use crate::futures::{BoxStream, Subscription};
+use crate::task::{self, Task};
 use crate::user_interface::{self, UserInterface};
 
+use alloc::boxed::Box;
 use alloc::vec::Vec;
+use core::task::{Context, Poll, Waker};
+
+/// How many items a single task may produce in one poll, so an endless
+/// ready stream cannot starve the user interface.
+const MAX_ITEMS_PER_POLL: usize = 16;
+
+/// How many rounds of "poll tasks, update the program" one
+/// [`Instance::update`] runs at most; the rest is left for the next one.
+const MAX_ROUNDS: usize = 8;
 
 /// An interactive application following The Elm Architecture.
 ///
-/// Unlike upstream iced, updates are synchronous: there are no tasks nor
-/// subscriptions. Produce messages from your own main loop (timers,
-/// sensors, network...) and feed them with [`Instance::publish`].
+/// Like upstream iced, [`update`](Program::update) returns a [`Task`] to run
+/// asynchronous work, and [`subscription`](Program::subscription) describes
+/// the streams of messages to listen to (timers, events...). The
+/// [`Instance`] runs both: it polls tasks and subscriptions on every
+/// [`Instance::update`], so no executor is needed.
+///
+/// You can still feed messages from your own main loop with
+/// [`Instance::publish`].
 pub trait Program {
     /// The type of messages the [`Program`] reacts to.
-    type Message;
+    type Message: 'static;
 
     /// The theme of the [`Program`].
     type Theme: theme::Base;
@@ -27,8 +47,18 @@ pub trait Program {
     /// The renderer used to draw the [`Program`].
     type Renderer: crate::core::Renderer;
 
-    /// Updates the state of the [`Program`] given a message.
-    fn update(&mut self, message: Self::Message);
+    /// Updates the state of the [`Program`] given a message, and returns a
+    /// [`Task`] to run afterwards ([`Task::none`] for none).
+    fn update(&mut self, message: Self::Message) -> Task<Self::Message>;
+
+    /// Returns the [`Subscription`] of the [`Program`]: the streams of
+    /// messages to keep running while it is returned.
+    ///
+    /// It is called again after every batch of messages. By default, there
+    /// is none.
+    fn subscription(&self) -> Subscription<Self::Message> {
+        Subscription::none()
+    }
 
     /// Returns the widgets to display.
     fn view(&self) -> Element<'_, Self::Message, Self::Theme, Self::Renderer>;
@@ -45,7 +75,8 @@ pub trait Program {
 /// A running [`Program`].
 ///
 /// It keeps the widget state between frames, tracks the cursor (including
-/// touch input) and decides when a redraw is necessary.
+/// touch input), runs the tasks and subscriptions of the [`Program`] and
+/// decides when a redraw is necessary.
 pub struct Instance<P: Program> {
     program: P,
     cache: Option<user_interface::Cache>,
@@ -57,12 +88,21 @@ pub struct Instance<P: Program> {
     redraw_request: window::RedrawRequest,
     mouse_interaction: mouse::Interaction,
     needs_redraw: bool,
+    tasks: Vec<BoxStream<Action<P::Message>>>,
+    operations: Vec<Box<dyn Operation>>,
+    tracker: Tracker<P::Message>,
 }
 
 impl<P: Program> Instance<P> {
     /// Creates a new [`Instance`] of the given [`Program`] filling a viewport
     /// of the given logical [`Size`].
+    ///
+    /// The subscription of the [`Program`] starts running right away. To
+    /// run a task at startup, pass it to [`Instance::run`].
     pub fn new(program: P, size: Size) -> Self {
+        let mut tracker = Tracker::new();
+        tracker.update(program.subscription());
+
         Self {
             program,
             cache: Some(user_interface::Cache::new()),
@@ -74,7 +114,25 @@ impl<P: Program> Instance<P> {
             redraw_request: window::RedrawRequest::NextFrame,
             mouse_interaction: mouse::Interaction::None,
             needs_redraw: true,
+            tasks: Vec::new(),
+            operations: Vec::new(),
+            tracker,
         }
+    }
+
+    /// Runs a [`Task`], e.g. one that loads data when the program starts.
+    ///
+    /// It is polled from the next [`Instance::update`] on; the messages it
+    /// produces are given to [`Program::update`].
+    pub fn run(&mut self, task: Task<P::Message>) {
+        if let Some(stream) = task::into_stream(task) {
+            self.tasks.push(stream);
+        }
+    }
+
+    /// Returns `true` if some [`Task`] is still running.
+    pub fn has_pending_tasks(&self) -> bool {
+        !self.tasks.is_empty()
     }
 
     /// Returns a reference to the [`Program`].
@@ -158,7 +216,21 @@ impl<P: Program> Instance<P> {
         self.messages.push(message);
     }
 
-    /// Processes all the queued events and messages.
+    /// Processes all the queued events and messages, and runs tasks and
+    /// subscriptions.
+    ///
+    /// In order:
+    /// 1. queued events go to the widgets, and to the subscriptions that
+    ///    listen to events;
+    /// 2. running tasks and subscriptions are polled (with a no-op waker:
+    ///    they are simply polled again on the next update), and their
+    ///    widget operations are applied;
+    /// 3. the resulting messages go to [`Program::update`]; the tasks it
+    ///    returns are polled right away, so [`Task::done`] resolves within
+    ///    the same update;
+    /// 4. the subscription is refreshed.
+    ///
+    /// Steps 2 and 3 repeat while they produce work, a few rounds at most.
     ///
     /// Returns `true` if any message was processed.
     pub fn update(
@@ -174,6 +246,7 @@ impl<P: Program> Instance<P> {
                 cursor,
                 events,
                 messages,
+                tracker,
                 ..
             } = self;
 
@@ -184,11 +257,14 @@ impl<P: Program> Instance<P> {
                 renderer,
             );
 
-            let (state, _statuses) = interface
+            let (state, statuses) = interface
                 .update(events, *cursor, renderer, clipboard, messages);
 
             *cache = Some(interface.into_cache());
-            events.clear();
+
+            for (event, status) in events.drain(..).zip(statuses) {
+                tracker.broadcast(&event, status);
+            }
 
             match state {
                 user_interface::State::Outdated => {
@@ -214,14 +290,141 @@ impl<P: Program> Instance<P> {
             }
         }
 
-        if self.messages.is_empty() {
+        let mut context = Context::from_waker(Waker::noop());
+        let mut processed = false;
+
+        for _ in 0..MAX_ROUNDS {
+            let _ = self.poll_work(&mut context);
+            let operated = self.run_operations(renderer);
+
+            if self.messages.is_empty() {
+                if operated {
+                    // Operations may have outputs for their tasks.
+                    continue;
+                }
+
+                break;
+            }
+
+            for message in core::mem::take(&mut self.messages) {
+                let task = self.program.update(message);
+                self.run(task);
+            }
+
+            self.tracker.update(self.program.subscription());
+            self.needs_redraw = true;
+            processed = true;
+        }
+
+        processed
+    }
+
+    /// Polls the running tasks and subscriptions with the waker of the
+    /// given [`Context`], for main loops that run on an async executor
+    /// (e.g. Embassy).
+    ///
+    /// Returns [`Poll::Ready`] when there is work for [`Instance::update`]
+    /// (new messages, events or widget operations); otherwise the futures
+    /// will wake the waker when they make progress. Timers driven by the
+    /// frame clock do not wake it: also wake up at
+    /// [`Instance::next_wakeup`].
+    pub fn poll(&mut self, context: &mut Context<'_>) -> Poll<()> {
+        let produced = self.poll_work(context);
+
+        if produced
+            || !self.messages.is_empty()
+            || !self.events.is_empty()
+            || !self.operations.is_empty()
+        {
+            Poll::Ready(())
+        } else {
+            Poll::Pending
+        }
+    }
+
+    /// Returns the next time the main loop should call
+    /// [`Instance::update`] (and maybe [`Instance::redraw`]), if any: the
+    /// earliest of a pending redraw and the deadlines of the running timer
+    /// subscriptions.
+    ///
+    /// [`Instant::ZERO`] means as soon as possible. Input events and tasks
+    /// that wait on other futures are not included.
+    pub fn next_wakeup(&self) -> Option<Instant> {
+        let pending = (!self.messages.is_empty()
+            || !self.events.is_empty()
+            || !self.operations.is_empty())
+        .then_some(Instant::ZERO);
+
+        [pending, self.next_redraw(), self.tracker.next_deadline()]
+            .into_iter()
+            .flatten()
+            .min()
+    }
+
+    /// Polls tasks and subscriptions once, queueing their messages and
+    /// widget operations. Returns `true` if they produced anything.
+    fn poll_work(&mut self, context: &mut Context<'_>) -> bool {
+        let mut produced = false;
+        let mut index = 0;
+
+        while index < self.tasks.len() {
+            let mut finished = false;
+
+            for _ in 0..MAX_ITEMS_PER_POLL {
+                match self.tasks[index].as_mut().poll_next(context) {
+                    Poll::Ready(Some(Action::Output(message))) => {
+                        self.messages.push(message);
+                        produced = true;
+                    }
+                    Poll::Ready(Some(Action::Widget(operation))) => {
+                        self.operations.push(operation);
+                        produced = true;
+                    }
+                    Poll::Ready(None) => {
+                        finished = true;
+                        break;
+                    }
+                    Poll::Pending => break,
+                }
+            }
+
+            if finished {
+                let _ = self.tasks.remove(index);
+            } else {
+                index += 1;
+            }
+        }
+
+        self.tracker.poll(context, &mut self.messages) || produced
+    }
+
+    /// Applies the queued widget operations, following their chains.
+    /// Returns `true` if any was applied.
+    fn run_operations(&mut self, renderer: &mut P::Renderer) -> bool {
+        if self.operations.is_empty() {
             return false;
         }
 
-        for message in self.messages.drain(..) {
-            self.program.update(message);
+        let mut interface = UserInterface::build(
+            self.program.view(),
+            self.size,
+            self.cache.take().unwrap_or_default(),
+            renderer,
+        );
+
+        for operation in core::mem::take(&mut self.operations) {
+            let mut current = Some(operation);
+
+            while let Some(mut operation) = current.take() {
+                interface.operate(renderer, operation.as_mut());
+
+                if let Outcome::Chain(next) = operation.finish() {
+                    current = Some(next);
+                }
+            }
         }
 
+        self.cache = Some(interface.into_cache());
         self.needs_redraw = true;
 
         true
