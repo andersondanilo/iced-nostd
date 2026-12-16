@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/andersondanilo/iced-nostd/compare/v0.1.1...v0.2.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **runtime:** Program::update now returns Task<Message>; return
+
+### Features
+
+* **futures:** add subscriptions without an executor ([da0a96f](https://github.com/andersondanilo/iced-nostd/commit/da0a96f2e5731700ab77d2ab1502385cf7dad993))
+* **runtime:** run tasks and subscriptions from Program ([c4e279f](https://github.com/andersondanilo/iced-nostd/commit/c4e279f7536935f712d78f6d85c063c5df677130))
+
 ## [0.1.1](https://github.com/andersondanilo/iced-nostd/compare/v0.1.0...v0.1.1) (2026-12-15)
 
 
