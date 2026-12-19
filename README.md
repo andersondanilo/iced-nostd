@@ -71,6 +71,10 @@ The ESP32-C2 has a `riscv32imc` core:
   date. To regenerate them, run
   `ICED_REGENERATE_PALETTES=1 cargo test -p iced_nostd_core --features std generated_palettes`.
 - Float math goes through `num-traits` + `libm`.
+- New **`float`** module: `min`, `max`, comparisons, and additions that skip a zero
+  operand, done on the bits of the `f32` with integer instructions. Layout and hit
+  testing (`Limits`, `Padding`, `Rectangle`, `Size`, `layout::Node`) use it instead of
+  the software float routines ([ADR 0003](docs/adr/0003-cheaper-frames-without-an-fpu.md)).
 - Unique IDs (`widget::Id`, `window::Id`, `image::Id`, cache groups) use the new public
   `counter::Counter`. It uses `fetch_add` when the target has CAS, and a load followed by
   a store otherwise.
@@ -118,7 +122,9 @@ The ESP32-C2 has a `riscv32imc` core:
   window id) and `keyboard::listen`, `on_key_press`, `on_key_release`.
 
 ### `iced_runtime`
-- `UserInterface` (layout, events and drawing) is kept as is.
+- `UserInterface` (layout, events and drawing) is kept as is, plus
+  `UserInterface::rebuild`, which reuses the layout stored in the `Cache` when the view
+  did not change.
 - **`Task`** is back with the upstream API (`none`, `done`, `perform`, `run`, `future`,
   `stream`, `batch`, `map`, `then`, `chain`, `collect`, `discard`, `abortable`,
   `and_then`, `map_err`) and the widget operation tasks (`widget::operation::focus`,
@@ -137,6 +143,10 @@ The ESP32-C2 has a `riscv32imc` core:
   - `is_redraw_needed` and `next_redraw` tell you when to redraw, so you can save CPU and
     power or sleep until the next frame;
   - `redraw` emits `RedrawRequested(now)` (for animations and blinking cursors), then draws;
+  - the layout is only computed again after something that may change the view: a
+    message, `program_mut` or `resize`. Events that produce no message (a finger moving
+    over the screen) and animation frames reuse it. `view` must therefore depend only on
+    the program; if it reads anything else, call `program_mut` when that changes;
   - `publish` injects messages from timers, sensors, the network...;
   - `operate` applies widget operations, e.g. focusing a `text_input`.
 - Removed: windows, the system clipboard and font loading.
@@ -253,7 +263,8 @@ Tips for the ESP32-C2:
   display.
 - **Floats**: iced's layout uses `f32`, which is software-emulated here. Convert to
   integers at the renderer boundary, and avoid calling `view()` unnecessarily by
-  checking `is_redraw_needed`. For `canvas`, use `canvas::Cache` so paths are only
+  checking `is_redraw_needed`. In your own widgets, `iced_core::float` compares
+  and adds without the software routines. For `canvas`, use `canvas::Cache` so paths are only
   rebuilt when they change.
 - **Colors**: `Color` stores linear `f32` channels in 0..1. Convert to `Rgb565` once, and
   consider a `Theme::custom` with few colors.
