@@ -64,7 +64,7 @@ dependencies = [
 
 [[package]]
 name = "iced_nostd_core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "bitflags",
  "glam",
@@ -79,7 +79,7 @@ dependencies = [
 
 [[package]]
 name = "iced_nostd_futures"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "futures-core",
  "futures-util",
@@ -89,7 +89,7 @@ dependencies = [
 
 [[package]]
 name = "iced_nostd_graphics"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "iced_nostd_core",
  "log",
@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "iced_nostd_runtime"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "iced_nostd_core",
  "iced_nostd_futures",
@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "iced_nostd_widget"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "iced_nostd_core",
  "iced_nostd_graphics",
