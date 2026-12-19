@@ -88,6 +88,9 @@ pub struct Instance<P: Program> {
     redraw_request: window::RedrawRequest,
     mouse_interaction: mouse::Interaction,
     needs_redraw: bool,
+    /// Whether [`Program::view`] may return something different from what
+    /// the layout in the cache was computed for.
+    view_changed: bool,
     tasks: Vec<BoxStream<Action<P::Message>>>,
     operations: Vec<Box<dyn Operation>>,
     tracker: Tracker<P::Message>,
@@ -114,6 +117,7 @@ impl<P: Program> Instance<P> {
             redraw_request: window::RedrawRequest::NextFrame,
             mouse_interaction: mouse::Interaction::None,
             needs_redraw: true,
+            view_changed: true,
             tasks: Vec::new(),
             operations: Vec::new(),
             tracker,
@@ -146,6 +150,7 @@ impl<P: Program> Instance<P> {
     /// changed.
     pub fn program_mut(&mut self) -> &mut P {
         self.needs_redraw = true;
+        self.view_changed = true;
         &mut self.program
     }
 
@@ -247,15 +252,12 @@ impl<P: Program> Instance<P> {
                 events,
                 messages,
                 tracker,
+                view_changed,
                 ..
             } = self;
 
-            let mut interface = UserInterface::build(
-                program.view(),
-                *size,
-                cache.take().unwrap_or_default(),
-                renderer,
-            );
+            let mut interface =
+                build(program, *size, cache, view_changed, renderer);
 
             let (state, statuses) = interface
                 .update(events, *cursor, renderer, clipboard, messages);
@@ -269,6 +271,7 @@ impl<P: Program> Instance<P> {
             match state {
                 user_interface::State::Outdated => {
                     self.needs_redraw = true;
+                    self.view_changed = true;
                 }
                 user_interface::State::Updated {
                     mouse_interaction,
@@ -306,13 +309,19 @@ impl<P: Program> Instance<P> {
                 break;
             }
 
-            for message in core::mem::take(&mut self.messages) {
+            // The buffer is given back afterwards to keep its capacity.
+            let mut messages = core::mem::take(&mut self.messages);
+
+            for message in messages.drain(..) {
                 let task = self.program.update(message);
                 self.run(task);
             }
 
+            self.messages = messages;
+
             self.tracker.update(self.program.subscription());
             self.needs_redraw = true;
+            self.view_changed = true;
             processed = true;
         }
 
@@ -405,10 +414,11 @@ impl<P: Program> Instance<P> {
             return false;
         }
 
-        let mut interface = UserInterface::build(
-            self.program.view(),
+        let mut interface = build(
+            &self.program,
             self.size,
-            self.cache.take().unwrap_or_default(),
+            &mut self.cache,
+            &mut self.view_changed,
             renderer,
         );
 
@@ -493,10 +503,11 @@ impl<P: Program> Instance<P> {
         let theme = self.program.theme();
         let style = self.program.style(&theme);
 
-        let mut interface = UserInterface::build(
-            self.program.view(),
+        let mut interface = build(
+            &self.program,
             self.size,
-            self.cache.take().unwrap_or_default(),
+            &mut self.cache,
+            &mut self.view_changed,
             renderer,
         );
 
@@ -510,14 +521,18 @@ impl<P: Program> Instance<P> {
             &mut self.messages,
         );
 
-        if let user_interface::State::Updated {
-            mouse_interaction,
-            redraw_request,
-            ..
-        } = state
-        {
-            self.mouse_interaction = mouse_interaction;
-            self.redraw_request = redraw_request;
+        match state {
+            user_interface::State::Updated {
+                mouse_interaction,
+                redraw_request,
+                ..
+            } => {
+                self.mouse_interaction = mouse_interaction;
+                self.redraw_request = redraw_request;
+            }
+            user_interface::State::Outdated => {
+                self.view_changed = true;
+            }
         }
 
         interface.draw(
@@ -547,10 +562,11 @@ impl<P: Program> Instance<P> {
         renderer: &mut P::Renderer,
         operation: &mut dyn Operation,
     ) {
-        let mut interface = UserInterface::build(
-            self.program.view(),
+        let mut interface = build(
+            &self.program,
             self.size,
-            self.cache.take().unwrap_or_default(),
+            &mut self.cache,
+            &mut self.view_changed,
             renderer,
         );
 
@@ -563,5 +579,25 @@ impl<P: Program> Instance<P> {
     /// Consumes the [`Instance`] and returns the [`Program`].
     pub fn into_program(self) -> P {
         self.program
+    }
+}
+
+/// Builds the [`UserInterface`] of a [`Program`].
+///
+/// The layout kept in the cache is reused unless the view may have changed
+/// (`view_changed`) since it was computed.
+fn build<'a, P: Program>(
+    program: &'a P,
+    size: Size,
+    cache: &mut Option<user_interface::Cache>,
+    view_changed: &mut bool,
+    renderer: &mut P::Renderer,
+) -> UserInterface<'a, P::Message, P::Theme, P::Renderer> {
+    let cache = cache.take().unwrap_or_default();
+
+    if core::mem::take(view_changed) {
+        UserInterface::build(program.view(), size, cache, renderer)
+    } else {
+        UserInterface::rebuild(program.view(), size, cache, renderer)
     }
 }

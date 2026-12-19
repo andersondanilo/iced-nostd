@@ -99,16 +99,48 @@ where
         cache: Cache,
         renderer: &mut Renderer,
     ) -> Self {
-        let mut root = root.into();
+        Self::build_with(root.into(), bounds, cache, renderer, false)
+    }
 
-        let Cache { mut state } = cache;
+    /// Builds a user interface for an [`Element`] that is known to be the
+    /// same as the one the [`Cache`] comes from, reusing its layout.
+    ///
+    /// Computing the layout is most of the cost of
+    /// [`build`](Self::build). When the state your `view` depends on did
+    /// not change since [`into_cache`](Self::into_cache) (no message was
+    /// processed), the [`Element`] it returns is the same and so is its
+    /// layout: this is what upstream iced relies on to keep a
+    /// [`UserInterface`] alive between messages.
+    ///
+    /// The layout is computed as usual if the [`Cache`] has none, or if it
+    /// was computed for different `bounds`.
+    pub fn rebuild<E: Into<Element<'a, Message, Theme, Renderer>>>(
+        root: E,
+        bounds: Size,
+        cache: Cache,
+        renderer: &mut Renderer,
+    ) -> Self {
+        Self::build_with(root.into(), bounds, cache, renderer, true)
+    }
+
+    fn build_with(
+        mut root: Element<'a, Message, Theme, Renderer>,
+        bounds: Size,
+        cache: Cache,
+        renderer: &mut Renderer,
+        reuse_layout: bool,
+    ) -> Self {
+        let Cache { mut state, layout } = cache;
         state.diff(root.as_widget());
 
-        let base = root.as_widget_mut().layout(
-            &mut state,
-            renderer,
-            &layout::Limits::new(Size::ZERO, bounds),
-        );
+        let base = match layout {
+            Some((size, base)) if reuse_layout && size == bounds => base,
+            _ => root.as_widget_mut().layout(
+                &mut state,
+                renderer,
+                &layout::Limits::new(Size::ZERO, bounds),
+            ),
+        };
 
         UserInterface {
             root,
@@ -583,13 +615,27 @@ where
     /// Relayouts and returns a new  [`UserInterface`] using the provided
     /// bounds.
     pub fn relayout(self, bounds: Size, renderer: &mut Renderer) -> Self {
-        Self::build(self.root, bounds, Cache { state: self.state }, renderer)
+        Self::build(
+            self.root,
+            bounds,
+            Cache {
+                state: self.state,
+                layout: None,
+            },
+            renderer,
+        )
     }
 
     /// Extract the [`Cache`] of the [`UserInterface`], consuming it in the
     /// process.
+    ///
+    /// The [`Cache`] keeps the layout as well, for
+    /// [`rebuild`](Self::rebuild).
     pub fn into_cache(self) -> Cache {
-        Cache { state: self.state }
+        Cache {
+            state: self.state,
+            layout: Some((self.bounds, self.base)),
+        }
     }
 }
 
@@ -597,6 +643,7 @@ where
 #[derive(Debug)]
 pub struct Cache {
     state: widget::Tree,
+    layout: Option<(Size, layout::Node)>,
 }
 
 impl Cache {
@@ -607,6 +654,7 @@ impl Cache {
     pub fn new() -> Cache {
         Cache {
             state: widget::Tree::empty(),
+            layout: None,
         }
     }
 }
