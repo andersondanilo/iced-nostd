@@ -20,6 +20,10 @@ workspace = true
 default = []
 # Uses `std` where it adds value (e.g. a real monotonic clock for `time::Instant::now`).
 std = ["thiserror/std"]
+# Uses the FPU for `iced_core::float` on targets where it cannot be detected
+# (RISC-V with the `F` extension, ESP32/ESP32-S3, an FPU enabled with
+# `-C target-feature`). aarch64, ARM `eabihf` and x86 with SSE use it anyway.
+fpu = []
 advanced = []
 crisp = []
 image = []

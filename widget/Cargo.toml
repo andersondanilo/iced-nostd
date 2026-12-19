@@ -23,6 +23,7 @@ all-features = true
 [features]
 default = []
 std = ["iced_core/std", "thiserror/std", "iced_graphics?/std"]
+fpu = ["iced_core/fpu"]
 image = ["iced_core/image", "iced_graphics?/image"]
 canvas = ["dep:iced_graphics"]
 advanced = ["iced_core/advanced"]

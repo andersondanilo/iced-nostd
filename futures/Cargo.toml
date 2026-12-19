@@ -19,6 +19,7 @@ workspace = true
 [features]
 default = []
 std = ["iced_core/std"]
+fpu = ["iced_core/fpu"]
 
 [dependencies]
 iced_core.workspace = true
