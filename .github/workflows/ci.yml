@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: cargo test --workspace --features iced_nostd_widget/image,iced_nostd_widget/advanced,iced_nostd_widget/canvas
       - run: cargo test --workspace --features iced_nostd_core/std
+      - run: cargo test -p iced_nostd_core --features fpu
 
   embedded:
     name: no_std (riscv32imc / ESP32-C2)
@@ -30,6 +31,10 @@ jobs:
             cargo check -p $package --target riscv32imc-unknown-none-elf
           done
           cargo check -p iced_nostd_widget --target riscv32imc-unknown-none-elf --features image,advanced,crisp,canvas
+      - name: Check a target with an FPU (native floats)
+        run: |
+          rustup target add thumbv7em-none-eabihf
+          cargo check -p iced_nostd_widget -p iced_nostd_runtime --target thumbv7em-none-eabihf --features iced_nostd_widget/canvas
       - name: Link bare-metal binary
         run: |
           cargo build -p smoke --release --target riscv32imc-unknown-none-elf
