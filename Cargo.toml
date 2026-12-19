@@ -12,7 +12,7 @@ members = [
 default-members = ["core", "futures", "graphics", "runtime", "widget"]
 
 [workspace.package]
-version = "0.2.0" # x-release-please-version
+version = "0.2.1" # x-release-please-version
 authors = ["Héctor Ramón Jiménez <hector@hecrj.dev>", "iced-nostd contributors"]
 edition = "2024"
 license = "MIT"
@@ -22,11 +22,11 @@ keywords = ["gui", "ui", "embedded", "no_std", "elm"]
 rust-version = "1.88"
 
 [workspace.dependencies]
-iced_graphics = { package = "iced_nostd_graphics", version = "0.2.0", path = "graphics", default-features = false } # x-release-please-version
-iced_core = { package = "iced_nostd_core", version = "0.2.0", path = "core", default-features = false } # x-release-please-version
-iced_futures = { package = "iced_nostd_futures", version = "0.2.0", path = "futures", default-features = false } # x-release-please-version
-iced_runtime = { package = "iced_nostd_runtime", version = "0.2.0", path = "runtime", default-features = false } # x-release-please-version
-iced_widget = { package = "iced_nostd_widget", version = "0.2.0", path = "widget", default-features = false } # x-release-please-version
+iced_graphics = { package = "iced_nostd_graphics", version = "0.2.1", path = "graphics", default-features = false } # x-release-please-version
+iced_core = { package = "iced_nostd_core", version = "0.2.1", path = "core", default-features = false } # x-release-please-version
+iced_futures = { package = "iced_nostd_futures", version = "0.2.1", path = "futures", default-features = false } # x-release-please-version
+iced_runtime = { package = "iced_nostd_runtime", version = "0.2.1", path = "runtime", default-features = false } # x-release-please-version
+iced_widget = { package = "iced_nostd_widget", version = "0.2.1", path = "widget", default-features = false } # x-release-please-version
 
 bitflags = { version = "2.0", default-features = false }
 futures-core = { version = "0.3", default-features = false }

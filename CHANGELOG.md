@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/andersondanilo/iced-nostd/compare/v0.2.0...v0.2.1) (2026-12-19)
+
+
+### Performance Improvements
+
+* **core:** compare and add f32 layout values with integers ([cfca436](https://github.com/andersondanilo/iced-nostd/commit/cfca43660ab993854c026782f83ce0a044ea4f7c))
+* **runtime:** reuse the layout while the program does not change ([a06ff08](https://github.com/andersondanilo/iced-nostd/commit/a06ff08dedf72e1863bed196cbc518d1ef1e937d))
+
 ## [0.2.0](https://github.com/andersondanilo/iced-nostd/compare/v0.1.1...v0.2.0) (2026-12-16)
 
 
