@@ -1,4 +1,5 @@
 //! Space stuff around the perimeter.
+use crate::float;
 use crate::{Pixels, Size};
 
 /// An amount of space to pad for each side of a box
@@ -168,25 +169,34 @@ impl Padding {
 
     /// Returns the total amount of horizontal [`Padding`].
     pub fn x(self) -> f32 {
-        self.left + self.right
+        float::add(self.left, self.right)
     }
 
     /// Returns the total amount of vertical [`Padding`].
     pub fn y(self) -> f32 {
-        self.top + self.bottom
+        float::add(self.top, self.bottom)
     }
 
     /// Fits the [`Padding`] between the provided `inner` and `outer` [`Size`].
     pub fn fit(self, inner: Size, outer: Size) -> Self {
-        let available = (outer - inner).max(Size::ZERO);
-        let new_top = self.top.min(available.height);
-        let new_left = self.left.min(available.width);
+        let available_width =
+            float::max(float::sub(outer.width, inner.width), 0.0);
+        let available_height =
+            float::max(float::sub(outer.height, inner.height), 0.0);
+        let new_top = float::min(self.top, available_height);
+        let new_left = float::min(self.left, available_width);
 
         Padding {
             top: new_top,
-            bottom: self.bottom.min(available.height - new_top),
+            bottom: float::min(
+                self.bottom,
+                float::sub(available_height, new_top),
+            ),
             left: new_left,
-            right: self.right.min(available.width - new_left),
+            right: float::min(
+                self.right,
+                float::sub(available_width, new_left),
+            ),
         }
     }
 }

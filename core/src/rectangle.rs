@@ -2,6 +2,7 @@
 use num_traits::Float as _;
 
 use crate::alignment;
+use crate::float;
 use crate::{Padding, Point, Radians, Size, Vector};
 
 /// An axis-aligned rectangle.
@@ -145,10 +146,10 @@ impl Rectangle<f32> {
     /// Returns true if the given [`Point`] is contained in the [`Rectangle`].
     /// Excludes the right and bottom edges.
     pub fn contains(&self, point: Point) -> bool {
-        self.x <= point.x
-            && point.x < self.x + self.width
-            && self.y <= point.y
-            && point.y < self.y + self.height
+        float::le(self.x, point.x)
+            && float::lt(point.x, float::add(self.x, self.width))
+            && float::le(self.y, point.y)
+            && float::lt(point.y, float::add(self.y, self.height))
     }
 
     /// Returns the minimum distance from the given [`Point`] to any of the edges
@@ -203,16 +204,22 @@ impl Rectangle<f32> {
         &self,
         other: &Rectangle<f32>,
     ) -> Option<Rectangle<f32>> {
-        let x = self.x.max(other.x);
-        let y = self.y.max(other.y);
+        let x = float::max(self.x, other.x);
+        let y = float::max(self.y, other.y);
 
-        let lower_right_x = (self.x + self.width).min(other.x + other.width);
-        let lower_right_y = (self.y + self.height).min(other.y + other.height);
+        let lower_right_x = float::min(
+            float::add(self.x, self.width),
+            float::add(other.x, other.width),
+        );
+        let lower_right_y = float::min(
+            float::add(self.y, self.height),
+            float::add(other.y, other.height),
+        );
 
-        let width = lower_right_x - x;
-        let height = lower_right_y - y;
+        let width = float::sub(lower_right_x, x);
+        let height = float::sub(lower_right_y, y);
 
-        if width > 0.0 && height > 0.0 {
+        if float::gt(width, 0.0) && float::gt(height, 0.0) {
             Some(Rectangle {
                 x,
                 y,

@@ -1,6 +1,7 @@
 #[allow(unused_imports)] // `std` provides these methods when linked
 use num_traits::Float as _;
 
+use crate::float;
 use crate::{Length, Radians, Vector};
 
 /// An amount of space in 2 dimensions.
@@ -32,16 +33,16 @@ impl Size {
     /// Returns the minimum of each component of this size and another.
     pub fn min(self, other: Self) -> Self {
         Size {
-            width: self.width.min(other.width),
-            height: self.height.min(other.height),
+            width: float::min(self.width, other.width),
+            height: float::min(self.height, other.height),
         }
     }
 
     /// Returns the maximum of each component of this size and another.
     pub fn max(self, other: Self) -> Self {
         Size {
-            width: self.width.max(other.width),
-            height: self.height.max(other.height),
+            width: float::max(self.width, other.width),
+            height: float::max(self.height, other.height),
         }
     }
 
@@ -50,8 +51,8 @@ impl Size {
         let other = other.into();
 
         Size {
-            width: self.width + other.width,
-            height: self.height + other.height,
+            width: float::add(self.width, other.width),
+            height: float::add(self.height, other.height),
         }
     }
 

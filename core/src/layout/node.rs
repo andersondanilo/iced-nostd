@@ -1,6 +1,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
+use crate::float;
 use crate::{Alignment, Padding, Point, Rectangle, Size, Vector};
 
 /// The bounds of an element and its children.
@@ -73,20 +74,32 @@ impl Node {
         match align_x {
             Alignment::Start => {}
             Alignment::Center => {
-                self.bounds.x += (space.width - self.bounds.width) / 2.0;
+                self.bounds.x = float::add(
+                    self.bounds.x,
+                    float::half(float::sub(space.width, self.bounds.width)),
+                );
             }
             Alignment::End => {
-                self.bounds.x += space.width - self.bounds.width;
+                self.bounds.x = float::add(
+                    self.bounds.x,
+                    float::sub(space.width, self.bounds.width),
+                );
             }
         }
 
         match align_y {
             Alignment::Start => {}
             Alignment::Center => {
-                self.bounds.y += (space.height - self.bounds.height) / 2.0;
+                self.bounds.y = float::add(
+                    self.bounds.y,
+                    float::half(float::sub(space.height, self.bounds.height)),
+                );
             }
             Alignment::End => {
-                self.bounds.y += space.height - self.bounds.height;
+                self.bounds.y = float::add(
+                    self.bounds.y,
+                    float::sub(space.height, self.bounds.height),
+                );
             }
         }
     }
@@ -113,6 +126,9 @@ impl Node {
 
     /// Translates the [`Node`] by the given translation.
     pub fn translate_mut(&mut self, translation: impl Into<Vector>) {
-        self.bounds = self.bounds + translation.into();
+        let translation = translation.into();
+
+        self.bounds.x = float::add(self.bounds.x, translation.x);
+        self.bounds.y = float::add(self.bounds.y, translation.y);
     }
 }

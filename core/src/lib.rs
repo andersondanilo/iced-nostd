@@ -37,6 +37,7 @@ pub mod border;
 pub mod clipboard;
 pub mod counter;
 pub mod event;
+pub mod float;
 pub mod font;
 pub mod gradient;
 pub mod image;

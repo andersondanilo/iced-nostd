@@ -9,6 +9,7 @@ pub mod flex;
 pub use limits::Limits;
 pub use node::Node;
 
+use crate::float;
 use crate::{Length, Padding, Point, Rectangle, Size, Vector};
 
 /// The bounds of a [`Node`] and its children, using absolute coordinates.
@@ -30,7 +31,10 @@ impl<'a> Layout<'a> {
         let bounds = node.bounds();
 
         Self {
-            position: Point::new(bounds.x, bounds.y) + offset,
+            position: Point::new(
+                float::add(bounds.x, offset.x),
+                float::add(bounds.y, offset.y),
+            ),
             node,
         }
     }
