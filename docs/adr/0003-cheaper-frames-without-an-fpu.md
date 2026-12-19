@@ -4,7 +4,7 @@ Date: 2026-12-19
 
 ## Status
 
-Accepted
+Accepted, amended by [ADR 0004](0004-native-floats-where-there-is-an-fpu.md)
 
 ## Context
 

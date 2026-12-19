@@ -75,6 +75,10 @@ The ESP32-C2 has a `riscv32imc` core:
   operand, done on the bits of the `f32` with integer instructions. Layout and hit
   testing (`Limits`, `Padding`, `Rectangle`, `Size`, `layout::Node`) use it instead of
   the software float routines ([ADR 0003](docs/adr/0003-cheaper-frames-without-an-fpu.md)).
+  On targets with an FPU it uses the plain `f32` operations instead: detected on
+  `aarch64`, ARM `eabihf` and x86; enable the **`fpu`** feature for RISC-V cores with
+  the `F` extension, the ESP32/ESP32-S3, or an FPU enabled with `-C target-feature`
+  ([ADR 0004](docs/adr/0004-native-floats-where-there-is-an-fpu.md)).
 - Unique IDs (`widget::Id`, `window::Id`, `image::Id`, cache groups) use the new public
   `counter::Counter`. It uses `fetch_add` when the target has CAS, and a load followed by
   a store otherwise.
@@ -264,7 +268,8 @@ Tips for the ESP32-C2:
 - **Floats**: iced's layout uses `f32`, which is software-emulated here. Convert to
   integers at the renderer boundary, and avoid calling `view()` unnecessarily by
   checking `is_redraw_needed`. In your own widgets, `iced_core::float` compares
-  and adds without the software routines. For `canvas`, use `canvas::Cache` so paths are only
+  and adds without the software routines (and uses the FPU where there is one: see
+  the `fpu` feature). For `canvas`, use `canvas::Cache` so paths are only
   rebuilt when they change.
 - **Colors**: `Color` stores linear `f32` channels in 0..1. Convert to `Rgb565` once, and
   consider a `Theme::custom` with few colors.
