@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/andersondanilo/iced-nostd/compare/v0.2.1...v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **core:** use the FPU for `float` where there is one ([07151d2](https://github.com/andersondanilo/iced-nostd/commit/07151d259ae0a2d17cf473564ec29832f73134a0))
+
 ## [0.2.1](https://github.com/andersondanilo/iced-nostd/compare/v0.2.0...v0.2.1) (2026-12-19)
 
 
